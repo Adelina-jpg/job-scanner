@@ -1,0 +1,244 @@
+# Job Scanner
+
+Der Job Scanner beobachtet die Jobseiten ausgewählter Firmen und Jobbörsen, bewertet jede Stelle nach meinen Kriterien und zeigt auf einen Blick, welche sich lohnt. Neue Stellen sind markiert, verschwundene werden archiviert. Bewerbungen lassen sich direkt aus der Liste heraus entwerfen.
+
+Semesterprojekt im Modul Interaktive Medien V (Ateliersemester), FH Graubünden, HS26.
+
+![Job Scanner im aktuellen Design](docs/img/design-3-pastell-desktop.png)
+
+## Entstehung
+
+Der Job Scanner begann im Oktober 2026 als Prototyp in Claude (KI-Assistent von Anthropic). Er lief dort als Claude-Artefakt: Datenbank und Prüfläufe stellte Claude bereit. Ich habe ihn sechs Wochen lang für meine eigene Stellensuche eingesetzt, mit 39 Quellen und über 400 erfassten Stellen. Am Ende habe ich damit eine Stelle gefunden.
+
+Für dieses Modul habe ich den Prototyp zu einer eigenständigen Webanwendung weiterentwickelt. Sie läuft ohne Claude auf einem eigenen Server mit PHP und MySQL. Die Oberfläche habe ich bewusst unverändert übernommen, weil sie sich im Alltag bewährt hat. Neu gebaut sind Backend, Datenbank, Scanner und die Anbindung des Frontends.
+
+KI habe ich als Werkzeug eingesetzt, wie im Workshop AI-Coding besprochen: Entwürfe von Claude habe ich geprüft, getestet und angepasst. Die Entscheidungen zu Architektur, Datenmodell, Regeln und Umfang sind meine.
+
+## Funktionen
+
+- **Fünf Ansichten:** Lohnt sich, Neue Stellen, Offen, Beworben, Archiviert
+- **Bewertung jeder Stelle:** Passung in Prozent, Arbeitsweg ab Bern-Bümpliz, Pensum, Befristung
+- **Automatische Prüfung** von 26 Quellen, montags und donnerstags sowie per Button «Jetzt Jobportale prüfen»
+- **Beworben und Archivieren** mit Rückgängig-Funktion
+- **Bewerbung schreiben:** Entwurf eines Motivationsschreibens, als PDF speicherbar (Demo-Modus)
+- **Besucherschutz:** Wer nicht angemeldet ist, kann alles ausprobieren. Änderungen bleiben aber in der eigenen Sitzung und verändern die Daten nicht.
+
+## Architektur
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[index.html<br>Oberfläche]
+    SHIM[js/claude-shim.js<br>Adapter]
+  end
+  subgraph Server["Server (PHP 8)"]
+    API[api/*.php<br>REST-API]
+    SCAN[scanner/<br>Scanner, Parser, Matcher]
+    CRON[Cronjob<br>Mo + Do 07:51]
+  end
+  DB[(MySQL)]
+  WEB[Jobseiten<br>jobagent.ch, jobs.ch,<br>Workday, ...]
+
+  UI --> SHIM -->|fetch JSON| API
+  API --> DB
+  UI -->|Button| SHIM -->|POST scan.php| SCAN
+  CRON --> SCAN
+  SCAN -->|cURL| WEB
+  SCAN --> DB
+```
+
+**Warum ein Adapter?** Die Oberfläche wurde für Claude geschrieben und spricht mit `window.claude` (Datenbank und Prüfläufe). Statt diesen Code umzuschreiben, stellt `js/claude-shim.js` genau diese Schnittstelle nach und leitet alle Aufrufe an die eigene PHP-API weiter. In `index.html` kamen dadurch nur zwei Zeilen dazu. So bleibt das erprobte Frontend unverändert. Backend und Frontend sind sauber getrennt.
+
+### Datenmodell
+
+```mermaid
+erDiagram
+  companies ||--o{ jobs : "hat"
+  companies {
+    varchar id PK
+    varchar name
+    text jobs_url "eine oder mehrere Adressen"
+    varchar source_type "jobagent, links, workday, manual"
+    varchar link_pattern "Regex für Stellenlinks"
+    tinyint baseline_done
+    datetime last_checked
+  }
+  jobs {
+    varchar id PK "quelle--stellenid"
+    varchar company_id FK
+    varchar title
+    enum status "open, closed"
+    tinyint match "Passung 0 bis 100"
+    tinyint apply "Lohnt sich"
+    text note "Begründung der Bewertung"
+    date first_seen
+    tinyint applied
+    tinyint dismissed
+  }
+  scan_runs {
+    int id PK
+    datetime started_at
+    varchar trigger_by "cron, button"
+    text summary
+  }
+```
+
+### Ablauf eines Scanner-Laufs
+
+1. Jobseite abrufen (`Http.php`, mit Pause zwischen Anfragen)
+2. Stellen herauslesen (`Parsers.php`): Links nach Muster, bei Workday über die JSON-Schnittstelle mit Blättern
+3. Nur Stellen aus IT, Digital und Kommunikation behalten (`Matcher::isRelevant`)
+4. Neue Stellen bewerten (`Matcher::rate`) und speichern
+5. Stellen, die nicht mehr auf der Seite stehen, auf «geschlossen» setzen
+6. Wenn eine Seite plötzlich gar keine Stellen mehr liefert, nichts schliessen: Das ist eher ein Lesefehler als «alle Stellen weg»
+
+### Bewertungsregeln
+
+| Regel | Wert |
+|---|---|
+| Pensum | Spanne muss sich mit 50 bis 80 % überschneiden |
+| Arbeitsweg | höchstens ca. 60 Min. ab Bern-Bümpliz (ÖV) |
+| Passende Stellentypen | Testing/QA, Barrierefreiheit, Web/Content, Kommunikation, Marketingkoordination, Product Owner, Business Analyse, UX |
+| Ausschluss | Senior- und Leitungsstellen, technischer ICT-Support, Handwerk, Entwicklung |
+| «Lohnt sich» | ab 60 % Passung, Pensum passt, keine Senior-Stelle |
+
+Jede Bewertung speichert ihre Begründung, zum Beispiel «Passt: Web/Content · Pensum passt · ca. 15 Min. Arbeitsweg».
+
+## Technologien
+
+| Technologie | Einsatz |
+|---|---|
+| HTML, CSS, JavaScript | Oberfläche, Adapter zur API |
+| PHP 8 | REST-API, Scanner, Login, Bewerbungsseite |
+| MySQL / MariaDB | Quellen, Stellen, Scanner-Läufe |
+| Externe Schnittstellen | Workday-API (Swisscom), HTML-Seiten per cURL |
+| Cronjob | automatische Prüfung zweimal pro Woche |
+| Git, GitHub | Versionierung |
+
+## Projektstruktur
+
+```
+index.html              Oberfläche (aus der Claude-Version übernommen)
+js/claude-shim.js       Adapter: window.claude → PHP-API
+api/
+  lib/bootstrap.php     Konfiguration, Datenbank, Session, JSON
+  lib/mapping.php       Datenbankzeilen ↔ Feldnamen des Frontends
+  companies.php         GET Quellen
+  jobs.php              GET Stellen, PATCH beworben/archiviert
+  scan.php              POST Scanner starten
+  bewerbung.php         POST Bewerbungsentwurf anlegen
+  config.sample.php     Vorlage für die Zugangsdaten
+scanner/
+  Scanner.php           Ablauf eines Laufs
+  Parsers.php           Stellen aus HTML und JSON lesen
+  Matcher.php           Relevanz, Passung, Begründung
+  Http.php              Abruf mit cURL
+  run.php               Start per Cronjob
+bewerbung.php           Seite mit dem Bewerbungsentwurf
+login.php               Besitzer-Modus
+db/
+  schema.sql            Tabellen
+  seed_companies.sql    die 39 Quellen
+  import.php            Übernahme der Stellen aus der Claude-Version
+tests/run.php           automatische Tests
+docs/img/               Screenshots
+```
+
+## Installation
+
+**Voraussetzungen:** PHP 8.1 oder neuer mit `pdo_mysql`, `curl` und `dom`, dazu MySQL oder MariaDB.
+
+1. Repository auf den Server kopieren.
+2. Datenbank anlegen und Tabellen erstellen:
+   ```
+   mysql -u USER -p DATENBANK < db/schema.sql
+   mysql -u USER -p DATENBANK < db/seed_companies.sql
+   ```
+3. `api/config.sample.php` als `api/config.php` kopieren und Zugangsdaten eintragen. Passwort für den Besitzer-Modus als Hash erzeugen:
+   ```
+   php -r "echo password_hash('meinpasswort', PASSWORD_DEFAULT);"
+   ```
+4. Cronjob einrichten (Montag und Donnerstag, 07:51):
+   ```
+   51 7 * * 1,4 php /pfad/zu/job-scanner/scanner/run.php
+   ```
+5. Optional: Stellen aus der Claude-Version übernehmen. Die Exportdateien enthalten persönliche Daten und liegen deshalb nicht im Repository.
+   ```
+   php db/import.php
+   ```
+
+Lokal testen: `php -S localhost:8000` im Projektordner, dann `http://localhost:8000` öffnen.
+
+## Tests
+
+```
+php tests/run.php                # Parser und Bewertung
+TEST_DB=1 php tests/run.php      # zusätzlich Scanner mit Testdatenbank
+```
+
+31 Tests prüfen unter anderem:
+- Linkmuster aller Quellen gegen nachgebaute Ausschnitte der echten Seiten
+- Pensum, Arbeitsweg, Senior-Erkennung und «Lohnt sich»
+- Scanner: erster Lauf ohne «neu», neue und verschwundene Stellen, «beworben» bleibt unangetastet
+- Workday: Blättern über mehrere Abfragen
+- Schutz vor einer leeren Seite, die sonst alle Stellen schliessen würde
+
+## Datenschutz und Sicherheit
+
+- Zugangsdaten stehen nur in `api/config.php`, die in `.gitignore` steht.
+- Alle Datenbankabfragen laufen über Prepared Statements. Spaltennamen für Änderungen kommen nur aus einer festen Liste.
+- Besucher können nichts dauerhaft ändern. Ihre Klicks landen in der eigenen Sitzung.
+- Den Scanner-Button dürfen Besucher höchstens alle 10 Minuten auslösen, damit die Jobseiten nicht überlastet werden.
+- Der Scanner meldet sich mit eigenem User-Agent und wartet zwei Sekunden zwischen den Anfragen.
+- Die Exportdateien mit meinen Bewerbungen liegen nicht im Repository.
+
+## Designprozess
+
+Das Design hat sich während der eigenen Nutzung in drei Schritten entwickelt.
+
+| 1. «Universe» | 2. Grün und minimal | 3. Pastell auf Salbei (aktuell) |
+|---|---|---|
+| ![Design 1](docs/img/design-1-universe.png) | ![Design 2](docs/img/design-2-gruen-minimalismus.png) | ![Design 3](docs/img/design-3-pastell-mobile.png) |
+
+- **Universe:** dunkler Sternenhimmel, viele Akzentfarben. Wirkte spielerisch, aber unruhig. Die Farben trugen keine Bedeutung.
+- **Grün und minimal:** ruhiger, eine Akzentfarbe. Die Tabs liessen sich aber schlecht unterscheiden.
+- **Pastell auf Salbei:** Jeder Tab hat eine eigene Pastellfarbe, die als Rand der Karten wiederkommt. So sieht man jederzeit, in welcher Ansicht man ist. Neue Stellen haben einen orangen Rand. Aus «Job Watch» wurde «Job Scanner».
+
+Weitere Entscheidungen zur Bedienung:
+- Grosse Klickflächen (mindestens 44 px) für das Handy
+- «Archivieren» statt «Entfernen», mit Rückgängig, weil nichts verloren gehen soll
+- Leere Ansichten erklären den Grund und bieten einen nächsten Schritt an
+
+![Bewerbungsentwurf im Demo-Modus](docs/img/bewerbung-demo.png)
+
+## Grenzen
+
+- **13 von 39 Quellen werden nicht automatisch geprüft.** Die Mobiliar, die Post und univativ laden ihre Stellen erst per JavaScript. Das kann ein PHP-Skript auf einem normalen Webhosting nicht ausführen. Indeed, die Portale von Bund und Kanton, die Studijobs, SBB und einige weitere Quellen haben keine feste Liste. In der Claude-Version hat Claude diese Seiten im Browser geprüft. Ihre bisherigen Stellen sind weiterhin sichtbar.
+- **Die Bewertung liest nur den Titel.** Die Claude-Version hat die Inserate gelesen und mit meinem CV verglichen. Der PHP-Scanner bewertet nach Stichworten im Titel, Ort und Pensum. Die übernommenen Bewertungen aus der Claude-Version bleiben erhalten.
+- **Bewerbung schreiben** erzeugt im Demo-Modus einen Entwurf aus einer Vorlage statt eines individuellen Schreibens.
+
+## Schwierigkeiten
+
+- **Abhängigkeit von Claude:** Die Oberfläche funktionierte nur innerhalb von Claude. Die Lösung war der Adapter `claude-shim.js`, der dieselbe Schnittstelle nachbildet.
+- **Jede Jobseite ist anders aufgebaut:** Statt für jede Seite eigenen Code zu schreiben, speichert die Datenbank pro Quelle ein Linkmuster. Ein einziger Parser deckt so 25 Quellen ab.
+- **Swisscom liefert nur 20 Stellen pro Abfrage:** Ohne Blättern hätte der Scanner 17 offene Stellen fälschlich geschlossen. Ein Test prüft das jetzt.
+- **IDs mussten genau passen:** Damit übernommene Stellen nicht doppelt erscheinen, muss jede ID exakt der Claude-Version entsprechen, inklusive Gross- und Kleinschreibung.
+- **Zu viele Stellen:** Ohne Filter hätte der Scanner auch Elektriker und Monteure gespeichert. Der Relevanzfilter beschränkt ihn wie das Original auf IT, Digital und Kommunikation.
+
+## Learnings
+
+- Ein Prototyp in einem KI-Tool ist schnell gebaut, macht aber abhängig. Den Schritt zur eigenen Infrastruktur sollte man früh einplanen.
+- Automatische Tests haben Fehler gefunden, bevor sie echte Daten verändert hätten.
+- Ein Datenmodell, das Konfiguration enthält (Linkmuster pro Quelle), ist flexibler als Code pro Webseite.
+- Beim Arbeiten mit KI gilt: Jede Annahme prüfen, besonders bei fremden Seiten und Schnittstellen.
+
+## Ressourcen
+
+- PHP-Dokumentation: [PDO](https://www.php.net/manual/de/book.pdo.php), [cURL](https://www.php.net/manual/de/book.curl.php), [DOMDocument](https://www.php.net/manual/de/class.domdocument.php)
+- [Mermaid](https://mermaid.js.org/) für die Diagramme
+- Claude (Anthropic): Prototyp, Code-Entwürfe und Tests, geprüft und angepasst
+- Unterlagen und Workshops des Moduls Interaktive Medien V, FHGR
+
+---
+
+Adelina · FH Graubünden · Multimedia Production · HS26
