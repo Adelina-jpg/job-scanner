@@ -25,7 +25,7 @@ KI habe ich als Werkzeug eingesetzt, wie im Workshop AI-Coding besprochen: Entw�
 | 03.11.2026 | Pensum von 50 bis 70 % auf 50 bis 80 % erweitert. Neuer Name «Job Scanner», Design Pastell auf Salbei. |
 | 07.11.2026 | Neue Quellen: berner-stellen.ch, BLS, BKW, BFH, ewb, Visana, PHBern, öffentliche Verwaltung |
 | 02.11. bis 23.11.2026 | acht automatische Läufe, vier Bewerbungsentwürfe |
-| 27.11.2026 | Automatische Suche pausiert |
+| 27.11.2026 | Automatische Suche pausiert: Ich war bereits im Bewerbungsprozess und habe an diesem Tag die Zusage bekommen. |
 | ab 01.12.2026 | Umbau zur eigenständigen Anwendung mit PHP und MySQL für dieses Modul |
 
 ### Wirkung
@@ -228,8 +228,8 @@ Das Design hat sich während der eigenen Nutzung in drei Schritten entwickelt. D
 |---|---|---|
 | ![Design 1](docs/img/design-1-universe.png) | ![Design 2](docs/img/design-2-gruen-minimalismus.png) | ![Design 3](docs/img/design-3-pastell-mobile.png) |
 
-- **Universe:** dunkler Weltraum mit Sternen. Firmen in Gold, Stellentitel in Hellblau, neue Stellen in Pink, Bewerbungs-Button in Gelb.
-- **Grün und minimal:** gleicher Aufbau, dunkler Grund, Grün als einzige Akzentfarbe. Die Tabs sind nur durch eine Linie markiert.
+- **Universe:** dunkler Weltraum mit Sternen. Firmen in Gold, Stellentitel in Hellblau, neue Stellen in Pink, Bewerbungs-Button in Gelb. Die vielen Farben und der Sternenhintergrund haben mich bei der Arbeit abgelenkt.
+- **Grün und minimal:** gleicher Aufbau, dunkler Grund, Grün als einzige Akzentfarbe. Ich wollte es ruhiger und minimalistischer haben und die Bedienung überarbeiten, damit die Anwendung professioneller wirkt.
 - **Pastell auf Salbei:** Zuerst heller Salbei mit weissen Karten, dann dunkler Salbeigrund mit hellen Pastellkarten. Jeder Tab hat eine eigene Pastellfarbe, die als Rand der Karten wiederkommt. Lavendel nur für den Bewerbungs-Button, Pfirsich für neue Stellen. Aus «Job Watch» wurde «Job Scanner».
 
 Weitere Entscheidungen zur Bedienung:
