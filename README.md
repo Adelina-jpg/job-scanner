@@ -188,6 +188,7 @@ TEST_DB=1 php tests/run.php      # zusätzlich Scanner mit Testdatenbank
 - Zugangsdaten stehen nur in `api/config.php`, die in `.gitignore` steht.
 - Alle Datenbankabfragen laufen über Prepared Statements. Spaltennamen für Änderungen kommen nur aus einer festen Liste.
 - Besucher können nichts dauerhaft ändern. Ihre Klicks landen in der eigenen Sitzung.
+- Besucher sehen keine persönlichen Inhalte: Bewerbungstexte, Begründungen der Bewertung und Links zu privaten Entwürfen liefert die API nur nach dem Login aus.
 - Den Scanner-Button dürfen Besucher höchstens alle 10 Minuten auslösen, damit die Jobseiten nicht überlastet werden.
 - Der Scanner meldet sich mit eigenem User-Agent und wartet zwei Sekunden zwischen den Anfragen.
 - Die Exportdateien mit meinen Bewerbungen liegen nicht im Repository.

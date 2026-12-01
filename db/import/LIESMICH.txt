@@ -1,0 +1,13 @@
+Job Scanner: Sicherung der Daten aus der Claude-Version (Stand 23.11.2026, exportiert am 01.12.2026)
+
+Inhalt
+- claude-jobs-1.jsonl bis claude-jobs-8.jsonl: 433 Stellen, eine pro Zeile
+  (inkl. beworben, archiviert, Bewerbungstexte)
+- claude-companies.sql: Stand der letzten Prüfung pro Quelle
+
+Enthält persönliche Daten. Nicht ins öffentliche GitHub-Repo legen.
+
+Import auf dem Server
+1. Dateien nach db/import/ kopieren
+2. mysql ... < db/import/claude-companies.sql
+3. php db/import.php

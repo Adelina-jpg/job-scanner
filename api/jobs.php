@@ -19,8 +19,10 @@ if ($method === 'GET') {
     )->fetchAll();
     $docs = array_map('job_to_doc', $rows);
 
-    // Besucher sehen ihre eigenen Änderungen über den echten Daten
+    // Besucher sehen ihre eigenen Änderungen über den echten Daten,
+    // aber keine persönlichen Inhalte (Bewerbungstexte, Begründungen, Figma-Links)
     if (!is_admin()) {
+        $docs = array_map('hide_private', $docs);
         $over = visitor_overrides();
         foreach ($docs as &$d) {
             if (isset($over[$d['id']])) {
@@ -30,6 +32,25 @@ if ($method === 'GET') {
         unset($d);
     }
     json_out($docs);
+}
+
+/*
+ * Entfernt persönliche Inhalte für Besucher.
+ * Die Senior-Markierung in note bleibt, weil das Frontend Senior-Stellen daran erkennt.
+ */
+function hide_private(array $d): array
+{
+    $isSeniorNote = is_string($d['note']) && str_starts_with($d['note'], 'Senior-Stelle, keine Benachrichtigung');
+    $d['note'] = $isSeniorNote ? 'Senior-Stelle, keine Benachrichtigung.' : null;
+    $d['applyNote'] = null;
+    $d['bewerbungText'] = null;
+    if (is_string($d['bewerbungUrl']) && !str_starts_with($d['bewerbungUrl'], 'bewerbung.php')) {
+        // Externe Entwürfe (Figma) sind privat: Besucher sehen stattdessen den Demo-Button
+        $d['bewerbung'] = null;
+        $d['bewerbungUrl'] = null;
+        $d['bewerbungAngefragtAm'] = null;
+    }
+    return $d;
 }
 
 if ($method === 'PATCH') {
