@@ -8,11 +8,38 @@ Semesterprojekt im Modul Interaktive Medien V (Ateliersemester), FH Graubünden,
 
 ## Entstehung
 
-Der Job Scanner begann im Oktober 2026 als Prototyp in Claude (KI-Assistent von Anthropic). Er lief dort als Claude-Artefakt: Datenbank und Prüfläufe stellte Claude bereit. Ich habe ihn sechs Wochen lang für meine eigene Stellensuche eingesetzt, mit 39 Quellen und über 400 erfassten Stellen. Am Ende habe ich damit eine Stelle gefunden.
+Der Job Scanner begann am 30.10.2026 als Prototyp in Claude (KI-Assistent von Anthropic). Er lief dort als Claude-Artefakt: Datenbank, automatische Prüfläufe und Bewerbungsentwürfe stellte Claude bereit. Ich habe ihn vier Wochen lang für meine eigene Stellensuche eingesetzt. Meine heutige Stelle im IT-Support hat der Scanner am ersten Tag erfasst und mit 85 % Passung markiert. Am 27.11.2026 habe ich die automatische Suche pausiert.
 
 Für dieses Modul habe ich den Prototyp zu einer eigenständigen Webanwendung weiterentwickelt. Sie läuft ohne Claude auf einem eigenen Server mit PHP und MySQL. Die Oberfläche habe ich bewusst unverändert übernommen, weil sie sich im Alltag bewährt hat. Neu gebaut sind Backend, Datenbank, Scanner und die Anbindung des Frontends.
 
 KI habe ich als Werkzeug eingesetzt, wie im Workshop AI-Coding besprochen: Entwürfe von Claude habe ich geprüft, getestet und angepasst. Die Entscheidungen zu Architektur, Datenmodell, Regeln und Umfang sind meine.
+
+### Projektverlauf
+
+| Datum | Schritt |
+|---|---|
+| 30.10.2026 | Erste Version «Job Watch» im Design «Universe», automatische Suche montags und donnerstags um 07:51. Der erste Lauf nimmt 122 Stellen auf. |
+| 30.10.2026 | Button «Jetzt Jobportale prüfen»: jobs.ch wird im Browser geprüft. |
+| 31.10.2026 | Indeed kommt als Quelle dazu. |
+| 01.11.2026 | Studierendenportale (BFH, Uni Bern) und Button «Bewerbung schreiben» mit Entwürfen in Figma |
+| 03.11.2026 | Pensum von 50 bis 70 % auf 50 bis 80 % erweitert. Neuer Name «Job Scanner», Design Pastell auf Salbei. |
+| 07.11.2026 | Neue Quellen: berner-stellen.ch, BLS, BKW, BFH, ewb, Visana, PHBern, öffentliche Verwaltung |
+| 02.11. bis 23.11.2026 | acht automatische Läufe, vier Bewerbungsentwürfe |
+| 27.11.2026 | Automatische Suche pausiert, weil ich eine Stelle gefunden habe |
+| ab 01.12.2026 | Umbau zur eigenständigen Anwendung mit PHP und MySQL für dieses Modul |
+
+### Wirkung
+
+| Was | Anzahl |
+|---|---|
+| beobachtete Quellen | 39 (32 Arbeitgeber, 7 Jobportale) |
+| geprüfte Inserate | ca. 7'500 (inklusive Doppelte zwischen Quellen) |
+| in die Liste aufgenommen | 433 |
+| davon «Lohnt sich» | 29 |
+| von mir archiviert | 81 |
+| als geschlossen erkannt | 92 |
+| als «Beworben» markiert | 8 |
+| Bewerbungsentwürfe | 4 |
 
 ## Funktionen
 
@@ -195,15 +222,15 @@ TEST_DB=1 php tests/run.php      # zusätzlich Scanner mit Testdatenbank
 
 ## Designprozess
 
-Das Design hat sich während der eigenen Nutzung in drei Schritten entwickelt.
+Das Design hat sich während der eigenen Nutzung in drei Schritten entwickelt. Die Oberfläche war anfangs englisch und wurde mit dem dritten Design ganz auf Deutsch umgestellt.
 
 | 1. «Universe» | 2. Grün und minimal | 3. Pastell auf Salbei (aktuell) |
 |---|---|---|
 | ![Design 1](docs/img/design-1-universe.png) | ![Design 2](docs/img/design-2-gruen-minimalismus.png) | ![Design 3](docs/img/design-3-pastell-mobile.png) |
 
-- **Universe:** dunkler Sternenhimmel, viele Akzentfarben. Wirkte spielerisch, aber unruhig. Die Farben trugen keine Bedeutung.
-- **Grün und minimal:** ruhiger, eine Akzentfarbe. Die Tabs liessen sich aber schlecht unterscheiden.
-- **Pastell auf Salbei:** Jeder Tab hat eine eigene Pastellfarbe, die als Rand der Karten wiederkommt. So sieht man jederzeit, in welcher Ansicht man ist. Neue Stellen haben einen orangen Rand. Aus «Job Watch» wurde «Job Scanner».
+- **Universe:** dunkler Weltraum mit Sternen. Firmen in Gold, Stellentitel in Hellblau, neue Stellen in Pink, Bewerbungs-Button in Gelb.
+- **Grün und minimal:** gleicher Aufbau, dunkler Grund, Grün als einzige Akzentfarbe. Die Tabs sind nur durch eine Linie markiert.
+- **Pastell auf Salbei:** Zuerst heller Salbei mit weissen Karten, dann dunkler Salbeigrund mit hellen Pastellkarten. Jeder Tab hat eine eigene Pastellfarbe, die als Rand der Karten wiederkommt. Lavendel nur für den Bewerbungs-Button, Pfirsich für neue Stellen. Aus «Job Watch» wurde «Job Scanner».
 
 Weitere Entscheidungen zur Bedienung:
 - Grosse Klickflächen (mindestens 44 px) für das Handy
@@ -220,6 +247,16 @@ Weitere Entscheidungen zur Bedienung:
 
 ## Schwierigkeiten
 
+### In der Claude-Version
+
+- **Gesperrte Jobportale:** jobs.ch ignorierte beim automatischen Abrufen die Suchfilter. Indeed zeigte bei schnellen Suchen eine Prüfseite. Die Lösung war eine zweite Aufgabe, die diese Portale im echten Browser auf meinem Computer prüft, mit Pausen und höchstens 8 Suchseiten.
+- **Listen per JavaScript:** BFH Studentjobs, Uni Bern und die Verwaltungsportale bauen ihre Listen erst im Browser auf. Auch sie liefen über den Browser.
+- **Seiten ohne lesbare Liste:** Für einige Firmen brauchte es Umwege, etwa jobagent.ch-Listen, Sitemaps oder JSON-Daten.
+- **Zu lockere Bewertung:** Die Regeln für «Lohnt sich» wurden verschärft: Ausbildung zuerst prüfen, kein technischer ICT-Support, Passung mindestens 60 %.
+- **Nichts erfinden:** Für die Bewerbungsentwürfe bekam die KI eine feste Liste meiner Fakten aus CV und Zeugnissen.
+
+### Beim Umbau
+
 - **Abhängigkeit von Claude:** Die Oberfläche funktionierte nur innerhalb von Claude. Die Lösung war der Adapter `claude-shim.js`, der dieselbe Schnittstelle nachbildet.
 - **Jede Jobseite ist anders aufgebaut:** Statt für jede Seite eigenen Code zu schreiben, speichert die Datenbank pro Quelle ein Linkmuster. Ein einziger Parser deckt so 25 Quellen ab.
 - **Swisscom liefert nur 20 Stellen pro Abfrage:** Ohne Blättern hätte der Scanner 17 offene Stellen fälschlich geschlossen. Ein Test prüft das jetzt.
@@ -228,10 +265,24 @@ Weitere Entscheidungen zur Bedienung:
 
 ## Learnings
 
+**Über KI-Werkzeuge**
+- Die KI hält sich nur an Regeln, die ich ausdrücklich aufschreibe. Deshalb stand in jeder Anweisung eine feste Liste meiner Fakten.
 - Ein Prototyp in einem KI-Tool ist schnell gebaut, macht aber abhängig. Den Schritt zur eigenen Infrastruktur sollte man früh einplanen.
-- Automatische Tests haben Fehler gefunden, bevor sie echte Daten verändert hätten.
+- Jede Annahme prüfen, besonders bei fremden Seiten und Schnittstellen.
+
+**Über Automatisierung**
+- Ein Lauf kann scheitern, ohne dass ich es merke. Deshalb meldet jeder Lauf, welche Quellen er nicht durchsucht hat.
+- Viele Jobseiten sperren automatisches Abrufen oder laden ihre Stellen per JavaScript. Für jede Quelle braucht es einen eigenen Weg.
 - Ein Datenmodell, das Konfiguration enthält (Linkmuster pro Quelle), ist flexibler als Code pro Webseite.
-- Beim Arbeiten mit KI gilt: Jede Annahme prüfen, besonders bei fremden Seiten und Schnittstellen.
+- Automatische Tests haben Fehler gefunden, bevor sie echte Daten verändert hätten.
+
+**Über mich als Nutzerin**
+- Ich will klare, strenge Filter und die Kontrolle behalten: Bewerbungen sende ich selbst.
+- Meine heutige Stelle ist technischer Support, also genau ein Bereich, den meine strengen Regeln später ausgeschlossen haben. Zu strenge Filter können gute Chancen verstecken.
+
+**Über Stellensuche**
+- Von ca. 7'500 gesehenen Inseraten haben 29 meine Kriterien erfüllt.
+- Viele Stellen verlangen ein abgeschlossenes Studium oder Branchenwissen. Die Ausbildung prüfe ich deshalb zuerst.
 
 ## Ressourcen
 
