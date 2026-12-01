@@ -53,7 +53,7 @@ final class Scanner
 
         $results = [];
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $company) {
-            $results[$company['id']] = $this->scanCompany($company);
+            $results[$company['id']] = $this->scanCompany($company) + ['name' => $company['name']];
         }
 
         $summary = self::summarize($results);
@@ -68,7 +68,8 @@ final class Scanner
         try {
             $jobs = $this->fetchJobs($c);
         } catch (Throwable $e) {
-            $this->db->prepare('UPDATE companies SET last_checked = NOW(), last_result = ? WHERE id = ?')
+            // Nur das Ergebnis vermerken: Ein gescheiterter Abruf gilt nicht als «zuletzt geprüft»
+            $this->db->prepare('UPDATE companies SET last_result = ? WHERE id = ?')
                 ->execute(['Nicht durchsucht: ' . $e->getMessage(), $c['id']]);
             return ['ok' => false, 'error' => $e->getMessage()];
         }
@@ -207,7 +208,10 @@ final class Scanner
         $new = array_sum(array_column($ok, 'new'));
         $text = sprintf('%d Quellen geprüft, %d neue Stellen.', count($ok), $new);
         if ($failed) {
-            $text .= ' Nicht durchsucht: ' . implode(', ', array_keys($failed)) . '.';
+            $names = array_column($failed, 'name');
+            $shown = array_slice($names, 0, 3);
+            $more = count($names) - count($shown);
+            $text .= ' Nicht erreichbar: ' . implode(', ', $shown) . ($more > 0 ? " und $more weitere" : '') . '.';
         }
         return ['text' => $text, 'checked' => count($ok), 'new' => $new, 'failed' => array_keys($failed)];
     }

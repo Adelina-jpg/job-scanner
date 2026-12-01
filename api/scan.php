@@ -31,5 +31,10 @@ db()->exec("UPDATE companies SET requested_at = NOW() WHERE source_type <> 'manu
 
 set_time_limit(300);
 ignore_user_abort(true);   // Lauf fertig machen, auch wenn jemand die Seite schliesst
-$summary = (new Scanner(db()))->run('button');
+try {
+    $summary = (new Scanner(db()))->run('button');
+} finally {
+    // Lauf beendet (auch bei Fehler): Markierung «wird geprüft» zurücksetzen
+    db()->exec('UPDATE companies SET requested_at = NULL');
+}
 json_out($summary);

@@ -48,7 +48,7 @@ KI habe ich als Werkzeug eingesetzt, wie im Workshop AI-Coding besprochen: Entw�
 - **Automatische Prüfung** von 26 Quellen, montags und donnerstags sowie per Button «Jetzt Jobportale prüfen»
 - **Beworben und Archivieren** mit Rückgängig-Funktion
 - **Bewerbung schreiben:** Entwurf eines Motivationsschreibens, als PDF speicherbar (Demo-Modus)
-- **Besucherschutz:** Wer nicht angemeldet ist, kann alles ausprobieren. Änderungen bleiben aber in der eigenen Sitzung und verändern die Daten nicht.
+- **Besucherschutz:** Wer nicht angemeldet ist, kann alles ausprobieren. Ein Hinweis erklärt, dass Änderungen nur in der eigenen Sitzung bleiben und die Daten nicht verändern.
 
 ## Architektur
 
@@ -231,6 +231,15 @@ Das Design hat sich während der eigenen Nutzung in drei Schritten entwickelt. D
 - **Universe:** dunkler Weltraum mit Sternen. Firmen in Gold, Stellentitel in Hellblau, neue Stellen in Pink, Bewerbungs-Button in Gelb. Die vielen Farben und der Sternenhintergrund haben mich bei der Arbeit abgelenkt.
 - **Grün und minimal:** gleicher Aufbau, dunkler Grund, Grün als einzige Akzentfarbe. Ich wollte es ruhiger und minimalistischer haben und die Bedienung überarbeiten, damit die Anwendung professioneller wirkt.
 - **Pastell auf Salbei:** Zuerst heller Salbei mit weissen Karten, dann dunkler Salbeigrund mit hellen Pastellkarten. Jeder Tab hat eine eigene Pastellfarbe, die als Rand der Karten wiederkommt. Lavendel nur für den Bewerbungs-Button, Pfirsich für neue Stellen. Aus «Job Watch» wurde «Job Scanner».
+
+**Der farbige Rand links an den Karten** ist bewusst gesetzt. Er zeigt die Farbe des aktiven Tabs, bei neuen Stellen ist er breiter und orange. Man sieht also an jeder Karte, in welcher Ansicht man ist und was neu ist. Design-Prüfwerkzeuge wie [Impeccable](https://impeccable.style/) melden solche Seitenränder als typisches Muster von KI-Designs. Hier trägt der Rand aber eine Bedeutung und bleibt deshalb.
+
+**Überarbeitung nach einer UX-Prüfung (01.12.2026)**, angelehnt an die Kriterien von Impeccable:
+- Alle Textfarben bestehen den WCAG-Kontrast AA (mindestens 4.5:1, schwächster Wert 4.95:1).
+- Sprache `de-CH` im HTML gesetzt, damit Screenreader deutsch vorlesen.
+- Tabs auf dem Handy auf 44 px Höhe vergrössert, Zahl unter der Beschriftung, damit alle fünf ohne Abschneiden Platz haben.
+- Rückmeldung nach «Jetzt Jobportale prüfen», zum Beispiel «24 Quellen geprüft, 3 neue Stellen».
+- Hinweis für Besucher, dass ihre Änderungen nur für sie gelten.
 
 Weitere Entscheidungen zur Bedienung:
 - Grosse Klickflächen (mindestens 44 px) für das Handy
