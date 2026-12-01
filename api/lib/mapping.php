@@ -13,7 +13,8 @@ function company_to_doc(array $r): array
     return [
         'id' => $r['id'],
         'name' => $r['name'],
-        'jobsUrl' => $r['jobs_url'],
+        // Mehrere Adressen möglich (eine pro Zeile); verlinkt wird die erste
+        'jobsUrl' => $r['jobs_url'] === null ? null : trim(explode("\n", $r['jobs_url'])[0]),
         'location' => $r['location'],
         'scope' => $r['scope'],
         'baselineDone' => (bool) $r['baseline_done'],

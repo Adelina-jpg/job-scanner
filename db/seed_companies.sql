@@ -43,3 +43,18 @@ INSERT INTO companies (id, name, jobs_url, source_type, location, scope, added_a
   ('zkb', 'Zürcher Kantonalbank', 'https://www.jobagent.ch/company/zu%CC%88rcher-kantonalbank/3268716f4e', 'jobagent', 'Zürich', 'Nur IT-, Digital- und Kommunikationsstellen in Pendeldistanz', '2026-10-30')
 ON DUPLICATE KEY UPDATE name = VALUES(name), jobs_url = VALUES(jobs_url), source_type = VALUES(source_type),
   location = VALUES(location), scope = VALUES(scope);
+
+-- Quellen mit eigenem Linkmuster (geprüft am 01.12.2026: Links stehen direkt im HTML)
+UPDATE companies SET source_type = 'links', link_pattern = '~/offene-stellen/(job_\\d+\\.php)$~', jobs_url = 'https://www.bedag.ch/de/jobs-und-karriere/offene-stellen/' WHERE id = 'bedag';
+UPDATE companies SET source_type = 'links', link_pattern = '~/job/[^/?#]+/([0-9a-z]+)/?$~i', jobs_url = 'https://berner-stellen.ch/marketing-kommunikation-medien-jobs
+https://berner-stellen.ch/marketing-kommunikation-medien-jobs?page=2
+https://berner-stellen.ch/marketing-kommunikation-medien-jobs?page=3' WHERE id = 'bernerstellen';
+UPDATE companies SET source_type = 'links', link_pattern = '~/stellenangebote/detail/([0-9a-f-]{36})/?$~', jobs_url = 'https://www.jobs.ch/de/stellenangebote/?employment-grade-max=80&employment-grade-min=50&location=Bern
+https://www.jobs.ch/de/stellenangebote/?employment-grade-max=80&employment-grade-min=50&location=Bern&page=2
+https://www.jobs.ch/de/stellenangebote/?employment-grade-max=80&employment-grade-min=50&location=Bern&page=3' WHERE id = 'jobsch';
+UPDATE companies SET source_type = 'links', link_pattern = '~^/job/([a-z0-9-]+)$~', jobs_url = 'https://www.kampajobs.ch/jobs
+https://www.kampajobs.ch/jobs?page=1
+https://www.kampajobs.ch/jobs?page=2' WHERE id = 'kampajobs';
+UPDATE companies SET source_type = 'links', link_pattern = '~^/jobs/(\\d+-[a-z0-9-]+)$~', jobs_url = 'https://jobs.liip.ch/jobs' WHERE id = 'liip';
+UPDATE companies SET source_type = 'links', link_pattern = '~/companies/[^/]+/(\\d+)-~', jobs_url = 'https://join.com/companies/wistar' WHERE id = 'wistar';
+UPDATE companies SET source_type = 'links', link_pattern = '~/companies/[^/]+/(\\d+)-~', jobs_url = 'https://join.com/companies/m-s' WHERE id = 'ms-software';

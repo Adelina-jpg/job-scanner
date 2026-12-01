@@ -30,7 +30,7 @@ final class Parsers
             if (!preg_match($pattern, parse_url($href, PHP_URL_PATH) ?? '', $m)) {
                 continue;
             }
-            $id = strtolower($m[1] ?? md5($href));
+            $id = $m[1] ?? md5($href);   // Schreibweise behalten, damit IDs zur Claude-Version passen
             $title = self::clean($a->textContent);
             if (isset($jobs[$id]) && $jobs[$id]['title'] !== '') {
                 continue;                                 // gleiche Stelle mehrfach verlinkt

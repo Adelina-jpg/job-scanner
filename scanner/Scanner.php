@@ -88,15 +88,21 @@ final class Scanner
             'UPDATE jobs SET title = ?, url = ?, location = ?, workload = ?, status = "open", last_seen = ? WHERE id = ?'
         );
 
+        $stored = 0;
         foreach ($jobs as $j) {
             $id = $c['id'] . '--' . $j['externalId'];
-            $seenIds[] = $id;
+            $seenIds[] = $id;   // alle gefundenen IDs, damit gespeicherte Stellen nicht fälschlich schliessen
             $find->execute([$id]);
             if ($find->fetch()) {
                 // Bekannte Stelle: nur Inseratsdaten auffrischen, Passung bleibt wie bewertet
                 $update->execute([$j['title'], $j['url'], $j['location'], $j['workload'], $today, $id]);
+                $stored++;
                 continue;
             }
+            if (!Matcher::isRelevant($j['title'])) {
+                continue;   // ausserhalb von IT, Digital und Kommunikation
+            }
+            $stored++;
             $rating = Matcher::rate($j['title'], $j['location'] ?: (string) $c['location'], $j['workload']);
             $insert->execute([
                 $id, $c['id'], $j['title'], $j['url'], $j['location'] ?: null, $j['workload'] ?: null,
@@ -122,7 +128,7 @@ final class Scanner
             ->execute([$c['id'], date('Y-m-d', strtotime('-7 days'))]);
 
         $newShown = $baseline ? $new : 0;
-        $result = sprintf('%d Stellen gefunden, %d neu, %d geschlossen', count($jobs), $newShown, $closed);
+        $result = sprintf('%d passende Stellen, %d neu, %d geschlossen (%d Inserate geprüft)', $stored, $newShown, $closed, count($jobs));
         if (!$baseline) {
             $result .= ' (erster Lauf: Ausgangsstand gespeichert)';
         }
@@ -135,19 +141,51 @@ final class Scanner
 
     private function fetchJobs(array $c): array
     {
-        $url = (string) $c['jobs_url'];
-        if ($url === '') {
+        // jobs_url darf mehrere Adressen enthalten, eine pro Zeile (z. B. Seite 1, 2 und 3 einer Liste)
+        $urls = array_values(array_filter(array_map('trim', explode("\n", (string) $c['jobs_url']))));
+        if (!$urls) {
             throw new RuntimeException('keine Jobseite hinterlegt');
         }
-        $jobs = match ($c['source_type']) {
+        $jobs = [];
+        foreach ($urls as $url) {
+            foreach ($this->fetchPage($c, $url) as $j) {
+                $jobs[$j['externalId']] = $j;   // doppelte Stellen über mehrere Seiten nur einmal
+            }
+        }
+        $jobs = array_values($jobs);
+        return $this->checkNotEmpty($c, $jobs);
+    }
+
+    private function fetchPage(array $c, string $url): array
+    {
+        return match ($c['source_type']) {
             'jobagent' => Parsers::linkList(($this->fetch)($url, null), $url, Parsers::JOBAGENT_PATTERN),
             'links' => Parsers::linkList(($this->fetch)($url, null), $url, (string) $c['link_pattern']),
-            'workday' => Parsers::workday(
-                ($this->fetch)(Parsers::workdayApiUrl($url), json_encode(['appliedFacets' => new stdClass(), 'limit' => 20, 'offset' => 0, 'searchText' => ''])),
-                (string) preg_replace('#^(https?://[^/]+).*$#', '$1', $url) . '/' . trim((string) parse_url($url, PHP_URL_PATH), '/')
-            ),
+            'workday' => $this->fetchWorkday($url),
             default => throw new RuntimeException('unbekannter Quellentyp ' . $c['source_type']),
         };
+    }
+
+    /** Workday liefert höchstens 20 Stellen pro Abfrage: so lange weiterblättern, bis alle da sind. */
+    private function fetchWorkday(string $url): array
+    {
+        $api = Parsers::workdayApiUrl($url);
+        $site = (string) preg_replace('#^(https?://[^/]+).*$#', '$1', $url) . '/' . trim((string) parse_url($url, PHP_URL_PATH), '/');
+        $all = [];
+        for ($offset = 0; $offset < 400; $offset += 20) {
+            $raw = ($this->fetch)($api, json_encode(['appliedFacets' => new stdClass(), 'limit' => 20, 'offset' => $offset, 'searchText' => '']));
+            $page = Parsers::workday($raw, $site);
+            $all = array_merge($all, $page);
+            $total = (int) (json_decode($raw, true)['total'] ?? 0);
+            if (!$page || count($all) >= $total) {
+                break;
+            }
+        }
+        return $all;
+    }
+
+    private function checkNotEmpty(array $c, array $jobs): array
+    {
         // Leere Liste bei einer Seite, die sonst Stellen hat, ist eher ein Lesefehler als «alles geschlossen»
         if (!$jobs && (int) $this->countOpen($c['id']) > 0) {
             throw new RuntimeException('keine Stellen erkannt, Seite eventuell umgebaut');

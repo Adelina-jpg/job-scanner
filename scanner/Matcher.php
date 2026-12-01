@@ -50,6 +50,16 @@ final class Matcher
         'winterthur' => 90, 'morges' => 100, 'st. gallen' => 135, 'bellinzona' => 160,
     ];
 
+    // Welche Stellen überhaupt gespeichert werden (wie in der Claude-Version: nur IT, Digital und Kommunikation)
+    private const RELEVANT = '/(\bit\b|ict|informatik|software|digital|web|online|data|daten|cloud|devops|engineer|entwickl|developer|system|security|sap|\bux\b|test|qa\b|qualitätssicherung|product owner|produkt|business analyst|requirements|scrum|agile|content|redakt|kommunikation|communication|marketing|social media|medien|media|praktik|werkstudent|studentische)/iu';
+    private const TRADES = '/(elektriker|monteur|mechaniker|installateur|zeichner|maurer|schreiner|koch|köchin|pflege|fahrer|chauffeur|aktuar|verkaufsleiter|immobilien)/iu';
+
+    /** Gehört die Stelle zum beobachteten Bereich? Sonst speichert der Scanner sie nicht. */
+    public static function isRelevant(string $title): bool
+    {
+        return (bool) preg_match(self::RELEVANT, $title) && !preg_match(self::TRADES, $title);
+    }
+
     /** @return array{match:int, apply:bool, note:string} */
     public static function rate(string $title, string $location, string $workload): array
     {
