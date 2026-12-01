@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS companies (
 CREATE TABLE IF NOT EXISTS jobs (
   id            VARCHAR(128) NOT NULL PRIMARY KEY,   -- "<companyId>--<jobId>"
   company_id    VARCHAR(64)  NOT NULL,
+  company_label VARCHAR(255) NULL,                   -- Arbeitgeber laut Inserat, z. B. «jobs.ch · Sensopro»
   title         VARCHAR(500) NOT NULL,
   url           TEXT         NULL,
   location      VARCHAR(255) NULL,
@@ -31,7 +32,8 @@ CREATE TABLE IF NOT EXISTS jobs (
   is_new        TINYINT(1)   NOT NULL DEFAULT 0,
   apply         TINYINT(1)   NOT NULL DEFAULT 0,     -- «Lohnt sich»
   `match`       TINYINT UNSIGNED NULL,               -- Passung 0 bis 100
-  note          TEXT         NULL,
+  note          TEXT         NULL,                   -- Begründung der Bewertung
+  apply_note    TEXT         NULL,                   -- warum «Lohnt sich» (aus der Claude-Version)
   frist         DATE         NULL,
   first_seen    DATE         NULL,
   last_seen     DATE         NULL,
@@ -45,6 +47,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   bewerbung_url          TEXT        NULL,
   bewerbung_angefragt_am DATETIME    NULL,
   bewerbung_fehler       TEXT        NULL,
+  bewerbung_text         TEXT        NULL,           -- Text des Bewerbungsentwurfs (Claude-Version)
   CONSTRAINT fk_jobs_company FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
   INDEX idx_jobs_company (company_id),
   INDEX idx_jobs_status (status)

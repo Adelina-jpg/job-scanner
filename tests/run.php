@@ -26,7 +26,7 @@ check('jobagent: Pensum aus dem Titel', $jobs[0]['workload'] === '60–80%');
 
 $wd = Parsers::workday(file_get_contents(__DIR__ . '/fixtures/workday.json'), 'https://swisscom.wd103.myworkdayjobs.com/de-DE/SwisscomExternalCareers');
 check('workday: 2 Stellen', count($wd) === 2);
-check('workday: ID aus bulletFields', $wd[0]['externalId'] === 'r-123');
+check('workday: ID aus bulletFields', $wd[0]['externalId'] === 'R-123');
 check('workday: API-URL', Parsers::workdayApiUrl('https://swisscom.wd103.myworkdayjobs.com/de-DE/SwisscomExternalCareers') === 'https://swisscom.wd103.myworkdayjobs.com/wday/cxs/swisscom/SwisscomExternalCareers/jobs');
 
 /* ---------- Matcher ---------- */

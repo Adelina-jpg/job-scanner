@@ -63,13 +63,14 @@ final class Parsers
         $jobs = [];
         foreach ($data['jobPostings'] as $p) {
             $path = (string) ($p['externalPath'] ?? '');
-            $id = strtolower((string) ($p['bulletFields'][0] ?? basename($path)));
+            // Gross-/Kleinschreibung behalten: Die IDs aus der Claude-Version lauten z. B. «R-0006550»
+            $id = (string) ($p['bulletFields'][0] ?? basename($path));
             $title = self::clean((string) ($p['title'] ?? ''));
             if ($title === '' || $id === '') {
                 continue;
             }
             $jobs[] = [
-                'externalId' => preg_replace('/[^0-9a-z_-]/', '', $id),
+                'externalId' => preg_replace('/[^0-9A-Za-z_-]/', '', $id),
                 'title' => $title,
                 'url' => rtrim($siteUrl, '/') . $path,
                 'location' => self::clean((string) ($p['locationsText'] ?? '')),

@@ -2,4 +2,6 @@
 api/config.php
 # Export der alten Claude-Datenbank (enthält persönliche Daten)
 db/import/*.json
+db/import/*.jsonl
+db/import/*.sql
 .DS_Store

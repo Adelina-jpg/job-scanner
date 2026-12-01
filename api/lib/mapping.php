@@ -29,7 +29,8 @@ function job_to_doc(array $r): array
     return [
         'id' => $r['id'],
         'companyId' => $r['company_id'],
-        'company' => $r['company_name'] ?? null,
+        // Bei Jobportalen steht der Arbeitgeber in company_label, sonst reicht der Name der Quelle
+        'company' => ($r['company_label'] ?? null) ?: ($r['company_name'] ?? null),
         'title' => $r['title'],
         'url' => $r['url'],
         'location' => $r['location'],
@@ -39,6 +40,7 @@ function job_to_doc(array $r): array
         'apply' => (bool) $r['apply'],
         'match' => $r['match'] === null ? null : (int) $r['match'],
         'note' => $r['note'],
+        'applyNote' => $r['apply_note'] ?? null,
         'frist' => iso_or_null($r['frist']),
         'firstSeen' => iso_or_null($r['first_seen']),
         'lastSeen' => iso_or_null($r['last_seen']),
@@ -50,6 +52,7 @@ function job_to_doc(array $r): array
         'bewerbungUrl' => $r['bewerbung_url'],
         'bewerbungAngefragtAm' => iso_or_null($r['bewerbung_angefragt_am']),
         'bewerbungFehler' => $r['bewerbung_fehler'],
+        'bewerbungText' => $r['bewerbung_text'] ?? null,
     ];
 }
 
