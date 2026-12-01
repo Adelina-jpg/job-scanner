@@ -21,7 +21,7 @@
   --lila-line: #A998DD;
   --on-lila: #3B2F66;
   --peach: #F6D5C3;
-  --peach-strong: #E8875A; /* Neu-Streifen */      /* Neue Stellen, NEU, Strich links, Jobportale */
+  --peach-strong: #E8875A; /* Neu-Streifen */      /* Pfirsich nur für «Neu»: Tab, Etikett, Rand */
   --on-peach: #4A2A18;
   --h1: #C9BCF0;
   --focus: #F4F7F4;
@@ -97,6 +97,18 @@ h1 {
 }
 @media (max-width: 520px) { h1 { font-size: 2.5rem; } }
 .status { margin: 0; color: var(--muted); max-width: 60ch; }
+/* Kurze Erklärung für Besucher */
+.intro { margin: 0; max-width: 60ch; color: var(--text); font-size: .95rem; line-height: 1.45; }
+.howto { max-width: 60ch; font-size: .875rem; color: var(--muted); }
+.howto summary { cursor: pointer; color: var(--text); font-weight: 600; min-height: 44px; display: flex; align-items: center; width: fit-content; }
+.howto summary { list-style: none; gap: .45rem; }
+.howto summary::-webkit-details-marker { display: none; }
+.howto summary::before { content: "▸"; color: var(--muted); }
+.howto[open] summary::before { content: "▾"; }
+.howto summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.howto summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.howto ul { margin: .2rem 0 .4rem; padding-left: 1.1rem; display: grid; gap: .35rem; line-height: 1.4; }
+.howto strong { color: var(--text); font-weight: 600; }
 .status[hidden] { display: none; }
 .status strong { font-weight: 400; color: var(--text); }
 .checked { margin: 0; font-family: var(--font-data); font-size: .78rem; font-weight: 400; color: var(--muted); }
@@ -160,9 +172,9 @@ h1 {
 .jobsch-btn {
   appearance: none; cursor: pointer; font: 600 1rem var(--font-body);
   min-height: 44px; padding: 0 1rem; border-radius: 10px;
-  color: var(--on-peach); background: var(--peach); border: 1px solid var(--peach);
+  color: var(--title); background: var(--ring); border: 1px solid var(--ring); /* Hauptaktion: eigene Farbe, nicht Pfirsich (= «Neu») */
 }
-.jobsch-btn:hover:not(:disabled) { border-color: var(--title); }
+.jobsch-btn:hover:not(:disabled) { border-color: var(--sage); box-shadow: 0 0 0 2px var(--sage); }
 .jobsch-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .jobsch-btn:disabled { opacity: .55; cursor: default; }
 .jobsch-info[hidden] { display: none; }
@@ -409,6 +421,17 @@ footer p { margin: 0; max-width: 62ch; }
         <span class="jobsch-info" id="jobsch-info" aria-live="polite"></span>
       </div>
     </div>
+    <p class="intro">Mein Job Scanner prüft montags und donnerstags 26 Jobseiten im Raum Bern und bewertet jede neue Stelle. So sehe ich auf einen Blick, wo sich eine Bewerbung lohnt.</p>
+    <details class="howto">
+      <summary>So liest du die Liste</summary>
+      <ul>
+        <li><strong>Passt zu 80 %:</strong> wie gut die Stelle zu meinem Profil passt. Es zählen Stellentyp, Einstiegsniveau, Pensum und Arbeitsweg.</li>
+        <li><strong>Lohnt sich:</strong> ab 60 % Passung, ein Pensum zwischen 50 und 80 % ist möglich und es ist keine Senior-Stelle.</li>
+        <li><strong>ca. 20 Min. ab Bümpliz:</strong> Reisezeit mit ÖV.</li>
+        <li><strong>Neu</strong> mit orangem Rand: in den letzten 7 Tagen gefunden.</li>
+        <li><strong>Beworben</strong> und <strong>Archivieren</strong> verschieben eine Stelle in den passenden Tab. Du kannst es jederzeit rückgängig machen.</li>
+      </ul>
+    </details>
     <p class="checked" id="checked"></p>
     <p class="demo-hint" id="demo-hint" hidden>Demo: Du kannst alles ausprobieren. Deine Änderungen gelten nur für dich und werden nicht gespeichert.</p>
     <p class="status" id="status">Lade deine Firmen…</p>
@@ -433,7 +456,7 @@ footer p { margin: 0; max-width: 62ch; }
   <main id="companies">
     <div class="empty-state">
       <strong>Noch keine Firmen</strong>
-      <p>Schick Claude den Link zur Jobseite einer Firma, dann erscheinen ihre Stellen hier.</p>
+      <p>Hier erscheinen die Stellen, sobald Firmen in der Datenbank erfasst sind.</p>
     </div>
   </main>
 
@@ -518,6 +541,7 @@ footer p { margin: 0; max-width: 62ch; }
       }
     } catch (e) {
       const code = e && e.code;
+      // Die Codes ausser tool_error stammen aus der Claude-Version. Die PHP-API liefert nur tool_error.
       const msgs = {
         approval_required: "Die Prüfung braucht dein OK: Tipp nochmals darauf und erlaube es, wenn Claude fragt.",
         not_in_manifest: "Die Seite darf keine Prüfung starten. Erlaube es im Menü «Berechtigungen» dieser Seite oder schreib Claude im Chat: «check jobs.ch».",
@@ -529,7 +553,7 @@ footer p { margin: 0; max-width: 62ch; }
         upstream_error: "Unklar, ob die Prüfung gestartet hat. Warte ein paar Minuten, bevor du es nochmals versuchst.",
         tool_error: "Die Prüfung konnte nicht starten" + (e && e.message ? ": " + String(e.message).slice(0, 140) : ".")
       };
-      if (code !== "cancelled") jobschMsg = { text: msgs[code] || "Die Prüfung konnte nicht starten. Schreib Claude im Chat: «check jobs.ch».", error: true };
+      if (code !== "cancelled") jobschMsg = { text: msgs[code] || "Die Prüfung konnte nicht starten. Versuch es in ein paar Minuten nochmals.", error: true };
     }
     jobschStarting = false;
     renderJobsch();
@@ -744,7 +768,7 @@ footer p { margin: 0; max-width: 62ch; }
     listEl.textContent = "";
     if (!companies.length) {
       const e = el("div", "empty-state");
-      e.append(el("strong", null, "Noch keine Firmen"), el("p", null, "Schick Claude den Link zur Jobseite einer Firma, dann erscheinen ihre Stellen hier."));
+      e.append(el("strong", null, "Noch keine Firmen"), el("p", null, "Hier erscheinen die Stellen, sobald Firmen in der Datenbank erfasst sind."));
       listEl.append(e);
       return;
     }
@@ -906,8 +930,8 @@ footer p { margin: 0; max-width: 62ch; }
     }
     if (typeof j.match === "number") {
       const m = Math.max(0, Math.min(100, Math.round(j.match)));
-      const mp = el("span", "match", "✓ " + m + " %");
-      mp.title = "Passung: wie viel der Anforderungen dein CV und deine Zeugnisse abdecken";
+      const mp = el("span", "match", "Passt zu " + m + " %");
+      mp.title = "Wie gut die Stelle zu meinem Profil passt: Stellentyp, Pensum, Arbeitsweg";
       mp.setAttribute("aria-label", "Passung " + m + " Prozent");
       badges.append(mp);
     }
@@ -969,11 +993,11 @@ footer p { margin: 0; max-width: 62ch; }
     };
     if (state === "bereit" && safeUrl(j.bewerbungFigma)) {
       const a = el("a", "bew-link", "Bewerbung öffnen ↗");
-      a.title = "Entwurf in Figma öffnen";
+      a.title = "Entwurf als Brief öffnen";
       a.href = safeUrl(j.bewerbungFigma); a.target = "_blank"; a.rel = "noopener";
       box.append(a);
     } else if (busy) {
-      box.append(el("span", "bew-state", "Bewerbung wird geschrieben… (ca. 5–10 Min.)"));
+      box.append(el("span", "bew-state", "Bewerbung wird erstellt…"));
     } else if (state === "fehler" || state === "angefragt") {
       box.append(el("span", "bew-state is-error", j.bewerbungFehler || "Das hat nicht geklappt."));
       box.append(askBtn("Nochmals versuchen"));
@@ -991,12 +1015,12 @@ footer p { margin: 0; max-width: 62ch; }
     } catch (e) { btn.disabled = false; showToast("Konnte nicht speichern. Lade die Seite neu."); return; }
     try {
       await mcpRef.callTool("Claude Code Remote", "fire_trigger", { trigger_id: BEWERBUNG_TRIGGER });
-      showToast("Claude schreibt die Bewerbung. Du bekommst eine Nachricht, wenn sie in Figma bereit ist.");
+      showToast("Der Entwurf ist bereit. Öffne ihn mit «Bewerbung öffnen».");
     } catch (e) {
       const code = e && e.code;
       const msg = code === "approval_required" ? "Die Bewerbung braucht dein OK: tipp nochmals und erlaube es, wenn Claude fragt."
         : code === "cancelled" ? "Abgebrochen."
-        : "Konnte nicht starten. Schreib Claude im Chat: «Bewerbung für " + (j.title || "diese Stelle") + "».";
+        : "Der Entwurf konnte nicht erstellt werden" + (e && e.message ? ": " + String(e.message).slice(0, 140) : ".");
       try { await dbRef.collection("jobs").doc(j.id).update({ bewerbung: "fehler", bewerbungFehler: msg }); } catch (e2) {}
     }
   }
@@ -1009,10 +1033,10 @@ footer p { margin: 0; max-width: 62ch; }
   /* ---------- Data ---------- */
   async function start() {
     const c = window.claude;
-    if (!c || typeof c.use !== "function") { statusEl.textContent = "Öffne diese Seite in Claude, um deine Stellenliste zu sehen."; return; }
+    if (!c || typeof c.use !== "function") { statusEl.textContent = "Die Stellenliste kann nicht laden. Lade die Seite neu."; return; }
     let db = null;
     try { db = await c.use("db"); } catch (e) { db = null; }
-    if (!db) { statusEl.textContent = "Die Stellenliste kann hier nicht laden. Öffne die Seite in Claude und melde dich an."; return; }
+    if (!db) { statusEl.textContent = "Die Stellenliste kann nicht laden. Lade die Seite neu."; return; }
     dbRef = db;
     c.use("mcp").then(m => { mcpRef = m; }, () => { mcpRef = null; }).then(() => { mcpChecked = true; renderJobsch(); });
     const onErr = () => { statusEl.textContent = "Die Stellenliste wird nicht mehr aktualisiert. Lade die Seite neu."; statusEl.hidden = false; };

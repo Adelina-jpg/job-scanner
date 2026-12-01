@@ -240,6 +240,10 @@ Das Design hat sich während der eigenen Nutzung in drei Schritten entwickelt. D
 - Tabs auf dem Handy auf 44 px Höhe vergrössert, Zahl unter der Beschriftung, damit alle fünf ohne Abschneiden Platz haben.
 - Rückmeldung nach «Jetzt Jobportale prüfen», zum Beispiel «24 Quellen geprüft, 3 neue Stellen».
 - Hinweis für Besucher, dass ihre Änderungen nur für sie gelten.
+- Kurze Erklärung unter dem Titel, was das Tool macht. Dazu aufklappbar «So liest du die Liste». Wer die Seite zum ersten Mal sieht, versteht so «Lohnt sich», die Passung und den Arbeitsweg.
+- Die Passung heisst jetzt «Passt zu 80 %» statt «✓ 80 %». Vorher liess sie sich mit dem Pensum (zum Beispiel «100 %») verwechseln.
+- Klare Farbrollen: Pfirsich steht nur noch für «Neu». Der Button «Jetzt Jobportale prüfen» ist jetzt hell (Kontrast 9.3:1), damit die wichtigste Aktion nicht wie eine neue Stelle aussieht.
+- Texte für die Website angepasst: Rückmeldungen und leere Ansichten verweisen nicht mehr auf Claude oder Figma, sondern auf das, was auf der Website passiert.
 
 Weitere Entscheidungen zur Bedienung:
 - Grosse Klickflächen (mindestens 44 px) für das Handy
