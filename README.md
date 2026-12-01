@@ -25,7 +25,7 @@ KI habe ich als Werkzeug eingesetzt, wie im Workshop AI-Coding besprochen: Entw�
 | 03.11.2026 | Pensum von 50 bis 70 % auf 50 bis 80 % erweitert. Neuer Name «Job Scanner», Design Pastell auf Salbei. |
 | 07.11.2026 | Neue Quellen: berner-stellen.ch, BLS, BKW, BFH, ewb, Visana, PHBern, öffentliche Verwaltung |
 | 02.11. bis 23.11.2026 | acht automatische Läufe, vier Bewerbungsentwürfe |
-| 27.11.2026 | Automatische Suche pausiert, weil ich eine Stelle gefunden habe |
+| 27.11.2026 | Automatische Suche pausiert |
 | ab 01.12.2026 | Umbau zur eigenständigen Anwendung mit PHP und MySQL für dieses Modul |
 
 ### Wirkung
