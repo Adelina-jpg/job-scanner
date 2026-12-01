@@ -1,0 +1,5 @@
+# Zugangsdaten nie ins Repo
+api/config.php
+# Export der alten Claude-Datenbank (enthält persönliche Daten)
+db/import/*.json
+.DS_Store
