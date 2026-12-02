@@ -273,6 +273,10 @@ Ein Claude-Artefakt verhält sich technisch anders als eine normale Website. Vie
 - **Die Bewertung liest nur den Titel.** Die Claude-Version hat die Inserate gelesen und mit meinem CV verglichen. Der PHP-Scanner bewertet nach Stichworten im Titel, Ort und Pensum. Die übernommenen Bewertungen aus der Claude-Version bleiben erhalten.
 - **Bewerbung schreiben** erzeugt im Demo-Modus einen Entwurf aus einer Vorlage statt eines individuellen Schreibens.
 
+## Ausblick: Anbindung an Figma
+
+In der Claude-Version landeten Bewerbungsentwürfe direkt in Figma. Die Website kann das nicht selbst, weil die REST-API von Figma nur Daten liest und keine Elemente anlegt. Möglich wäre ein eigenes Figma-Plugin (HTML und JavaScript): Es holt die Bewerbungstexte über die PHP-API des Job Scanners ab und füllt damit eine Brief- und CV-Vorlage in Figma. Für persönliche Texte statt einer Vorlage bräuchte es zusätzlich eine KI-Schnittstelle, die pro Bewerbung Kosten verursacht. Darauf habe ich für dieses Modul verzichtet.
+
 ## Schwierigkeiten
 
 ### In der Claude-Version
