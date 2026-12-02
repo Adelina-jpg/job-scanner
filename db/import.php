@@ -4,7 +4,7 @@
  * Erwartet die Exportdateien in db/import/*.jsonl (eine Stelle pro Zeile).
  * Diese Dateien enthalten persönliche Daten (beworben, Bewerbungstexte) und stehen deshalb in .gitignore.
  *
- * Start: php db/import.php
+ * Start: php db/import.php [Ordner]
  * Mehrfach ausführbar: Bestehende Stellen werden überschrieben, nichts wird gelöscht.
  */
 
@@ -17,7 +17,9 @@ if (PHP_SAPI !== 'cli') {
 
 require __DIR__ . '/../api/lib/bootstrap.php';
 
-$files = glob(__DIR__ . '/import/*.jsonl') ?: [];
+// Ordner als Argument möglich, damit die Dateien auf dem Server ausserhalb des Webordners liegen können
+$dir = rtrim($argv[1] ?? __DIR__ . '/import', '/');
+$files = glob($dir . '/*.jsonl') ?: [];
 if (!$files) {
     exit("Keine Dateien in db/import/ gefunden.\n");
 }

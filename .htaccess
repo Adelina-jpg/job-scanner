@@ -1,0 +1,13 @@
+# Nur die Oberfläche, api/*.php, bewerbung.php und login.php sind von aussen erreichbar.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Interne Ordner sperren: Datenbank-Dateien, Scanner, Tests, Hilfsskripte, Git
+  RewriteRule ^(\.git|bin|db|scanner|tests|api/lib)(/|$) - [F,L]
+</IfModule>
+
+# Zugangsdaten und Vorlagen nie ausliefern
+<FilesMatch "^(config\.php|config\.sample\.php|\.gitignore|\.htaccess)$">
+  Require all denied
+</FilesMatch>

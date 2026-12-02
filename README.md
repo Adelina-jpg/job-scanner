@@ -229,6 +229,8 @@ docs/img/               Screenshots
    php db/import.php
    ```
 
+**Kurzweg:** `php bin/setup.php [Ordner mit Importdateien]` erledigt die Schritte 2, 3 und 5 in einem Durchgang. Es fragt die Passwörter unsichtbar ab, schreibt `api/config.php` mit Rechten 600 und legt Tabellen, Quellen und die übernommenen Stellen an. Die Datei `.htaccess` sperrt interne Ordner wie `db/`, `scanner/` und `tests/` für Zugriffe von aussen.
+
 Lokal testen: `php -S localhost:8000` im Projektordner, dann `http://localhost:8000` öffnen.
 
 ## Tests
