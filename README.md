@@ -6,13 +6,46 @@ Semesterprojekt im Modul Interaktive Medien V (Ateliersemester), FH Graubünden,
 
 ![Job Scanner im aktuellen Design](docs/img/design-3-pastell-desktop.png)
 
+## Problem und Ziel
+
+**Problem:** Wer gezielt bei bestimmten Firmen arbeiten möchte, muss deren Jobseiten einzeln und immer wieder durchsehen. Das kostet Zeit. Neue Inserate gehen dabei leicht unter. Ob sich eine Bewerbung lohnt, habe ich zudem nach Gefühl entschieden.
+
+**Fragestellung:** Wie kann ich diese Seiten automatisch beobachten und jede Stelle nach festen Kriterien so bewerten, dass ich auf einen Blick sehe, wo sich eine Bewerbung lohnt?
+
+**Zielgruppe:** In erster Linie ich selbst, als Stellensuchende mit klaren Vorgaben zu Pensum, Arbeitsweg und Stellentyp. Das Prinzip passt für alle, die viele Quellen beobachten und schnell entscheiden müssen.
+
+**Vorgehen:** Ich habe den Job Scanner vier Wochen lang selbst für meine Suche genutzt. Jede Schwäche im Alltag wurde zur nächsten Anpassung, etwa beim Pensum, bei den Filtern und beim Design. Für dieses Modul habe ich den Prototyp danach zu einer eigenständigen Webanwendung umgebaut.
+
 ## Entstehung
 
 Der Job Scanner begann am 30.10.2026 als Prototyp in Claude (KI-Assistent von Anthropic). Er lief dort als Claude-Artefakt: Datenbank, automatische Prüfläufe und Bewerbungsentwürfe stellte Claude bereit. Ich habe ihn vier Wochen lang für meine eigene Stellensuche eingesetzt. Meine heutige Stelle im IT-Support hat der Scanner am ersten Tag erfasst und mit 85 % Passung markiert. Am 27.11.2026 habe ich die automatische Suche pausiert.
 
 Für dieses Modul habe ich den Prototyp zu einer eigenständigen Webanwendung weiterentwickelt. Sie läuft ohne Claude auf einem eigenen Server mit PHP und MySQL. Die Oberfläche habe ich bewusst unverändert übernommen, weil sie sich im Alltag bewährt hat. Neu gebaut sind Backend, Datenbank, Scanner und die Anbindung des Frontends.
 
-KI habe ich als Werkzeug eingesetzt, wie im Workshop AI-Coding besprochen: Entwürfe von Claude habe ich geprüft, getestet und angepasst. Die Entscheidungen zu Architektur, Datenmodell, Regeln und Umfang sind meine.
+### Meine Rolle und die Rolle der KI
+
+Ich habe mit KI gearbeitet, wie im Workshop AI-Coding besprochen. Die Arbeitsteilung war klar: Ich habe festgelegt, was gebaut wird und warum. Claude hat den Code nach meinen Vorgaben geschrieben. Ich habe jedes Ergebnis geprüft und freigegeben oder zurückgewiesen.
+
+Von mir stammen:
+- **Idee und Konzept:** das Problem, die Fragestellung und der Umfang
+- **Bewertungsregeln:** Pensum, Arbeitsweg, passende und ausgeschlossene Stellentypen, die Schwelle für «Lohnt sich». Diese Regeln habe ich während der Nutzung mehrmals angepasst.
+- **Auswahl der 39 Quellen:** welche Firmen und Jobportale beobachtet werden
+- **Gestaltung:** drei Designs und die Gründe für jeden Wechsel, Farbrollen, Platzierung und Text des Hauptbuttons
+- **Entscheidungen zum Umbau:** siehe Tabelle unten
+- **Datenschutz:** was öffentlich sichtbar sein darf und was nicht
+- **Prüfung im Alltag:** vier Wochen echte Nutzung, aus der die meisten Verbesserungen kamen
+
+### Entscheidungen
+
+| Frage | Optionen | Entscheid und Begründung |
+|---|---|---|
+| Artefakt behalten oder Website bauen? | Claude-Artefakt, Website mit PHP und MySQL | Website: Sie läuft ohne Claude-Konto, ist öffentlich erreichbar und hat eine eigene Datenbank. |
+| Oberfläche neu schreiben? | neu schreiben, übernehmen | Übernehmen mit Adapter: Die Oberfläche hat sich im Alltag bewährt. Ein Neubau hätte Funktionen gefährdet. |
+| Echte oder erfundene Daten? | Beispieldaten, meine echten Daten | Echte Daten aus vier Wochen Nutzung, weil sie zeigen, wie das Tool wirklich gebraucht wurde |
+| Bewerbung schreiben für Besucher? | KI-Schnittstelle, Vorlage | Vorlage im Demo-Modus: Bei einer KI-Schnittstelle würde jeder Klick eines Besuchers Kosten auf meinem Konto auslösen. |
+| Was dürfen Besucher ändern? | nichts, alles, nur für sich | Nur für sich: Sie können alles ausprobieren, meine Daten bleiben unverändert. |
+| Wie werden 39 verschiedene Seiten gelesen? | eigener Code pro Seite, Linkmuster in der Datenbank | Linkmuster: Eine neue Quelle braucht nur einen Eintrag in der Datenbank, keinen neuen Code. |
+| Stellen schliessen, wenn eine Seite leer ist? | ja, nein | Nein: Eine leere Seite ist eher ein Lesefehler. Sonst würden alle Stellen fälschlich verschwinden. |
 
 ### Projektverlauf
 
@@ -26,7 +59,9 @@ KI habe ich als Werkzeug eingesetzt, wie im Workshop AI-Coding besprochen: Entw�
 | 07.11.2026 | Neue Quellen: berner-stellen.ch, BLS, BKW, BFH, ewb, Visana, PHBern, öffentliche Verwaltung |
 | 02.11. bis 23.11.2026 | acht automatische Läufe, vier Bewerbungsentwürfe |
 | 27.11.2026 | Automatische Suche pausiert: Ich war bereits im Bewerbungsprozess und habe an diesem Tag die Zusage bekommen. |
-| ab 01.12.2026 | Umbau zur eigenständigen Anwendung mit PHP und MySQL für dieses Modul |
+| 01.12.2026 | Umbau zur eigenständigen Anwendung: Datenbank, PHP-API, Scanner mit Parsern für drei Quellentypen, Import der echten Daten, automatische Tests |
+| 01.12.2026 | Erste UX-Prüfung: Kontraste, Sprache, Tabs auf dem Handy, Rückmeldung nach dem Prüflauf, Demo-Hinweis |
+| 02.12.2026 | Zweite UX-Prüfung: Erklärung für Erstbesucher, beschriftete Passung, getrennte Farbrollen, Button «Jobjagd starten», Wartehinweis während des Laufs |
 
 ### Wirkung
 
@@ -124,7 +159,7 @@ erDiagram
 | Regel | Wert |
 |---|---|
 | Pensum | Spanne muss sich mit 50 bis 80 % überschneiden |
-| Arbeitsweg | höchstens ca. 60 Min. ab Bern-Bümpliz (ÖV) |
+| Arbeitsweg | höchstens ca. 60 Min. ab Bern-Bümpliz (ÖV). In der Claude-Version durfte es mit Direktzug bis ca. 80 Min. sein, deshalb erscheinen einzelne übernommene Stellen mit längerem Weg. |
 | Passende Stellentypen | Testing/QA, Barrierefreiheit, Web/Content, Kommunikation, Marketingkoordination, Product Owner, Business Analyse, UX |
 | Ausschluss | Senior- und Leitungsstellen, technischer ICT-Support, Handwerk, Entwicklung |
 | «Lohnt sich» | ab 60 % Passung, Pensum passt, keine Senior-Stelle |
@@ -214,7 +249,7 @@ TEST_DB=1 php tests/run.php      # zusätzlich Scanner mit Testdatenbank
 
 - Zugangsdaten stehen nur in `api/config.php`, die in `.gitignore` steht.
 - Alle Datenbankabfragen laufen über Prepared Statements. Spaltennamen für Änderungen kommen nur aus einer festen Liste.
-- Besucher können nichts dauerhaft ändern. Ihre Klicks landen in der eigenen Sitzung.
+- Besucher können meine Daten nicht ändern. «Beworben», «Archivieren» und «Bewerbung schreiben» landen nur in ihrer eigenen Sitzung. Einzig «Jobjagd starten» schreibt neu gefundene Stellen in die Datenbank, wie der automatische Lauf.
 - Besucher sehen keine persönlichen Inhalte: Bewerbungstexte, Begründungen der Bewertung und Links zu privaten Entwürfen liefert die API nur nach dem Login aus.
 - Den Scanner-Button dürfen Besucher höchstens alle 10 Minuten auslösen, damit die Jobseiten nicht überlastet werden.
 - Der Scanner meldet sich mit eigenem User-Agent und wartet zwei Sekunden zwischen den Anfragen.
@@ -244,6 +279,8 @@ Das Design hat sich während der eigenen Nutzung in drei Schritten entwickelt. D
 - Die Passung heisst jetzt «Passt zu 80 %» statt «✓ 80 %». Vorher liess sie sich mit dem Pensum (zum Beispiel «100 %») verwechseln.
 - Klare Farbrollen: Pfirsich steht nur noch für «Neu». Der Button «Jobjagd starten» (vorher «Jetzt Jobportale prüfen») steht jetzt unter dem Titel, in kräftigem Violett mit weisser Schrift (Kontrast 5.2:1), damit die wichtigste Aktion nicht wie eine neue Stelle aussieht.
 - Texte für die Website angepasst: Rückmeldungen und leere Ansichten verweisen nicht mehr auf Claude oder Figma, sondern auf das, was auf der Website passiert.
+- Während der Jobjagd steht «Jobjagd läuft…» und ein Hinweis, dass der Lauf ein bis zwei Minuten dauert. Vorher stand nur «Startet…». Es war unklar, ob etwas passiert.
+- Fusszeile mit Link zum Code auf GitHub, eigenes Favicon und eine Seitenbeschreibung.
 
 Weitere Entscheidungen zur Bedienung:
 - Grosse Klickflächen (mindestens 44 px) für das Handy
@@ -297,10 +334,20 @@ In der Claude-Version landeten Bewerbungsentwürfe direkt in Figma. Die Website 
 
 ## Learnings
 
+In diesem Projekt habe ich viel gelernt: über Webentwicklung, über die Arbeit mit KI und über meine eigene Stellensuche.
+
+**Über Webentwicklung**
+- Ein Prototyp in Claude und eine öffentliche Website sind zwei verschiedene Dinge. Sobald andere Menschen die Seite sehen, braucht es Login, Schutz meiner Daten und Regeln, was Besucher dürfen.
+- Kosten gehören zur Architektur. Eine KI-Schnittstelle hinter einem öffentlichen Button kann jeder auslösen, bezahlen müsste ich. Deshalb der Demo-Modus.
+- Zugangsdaten gehören nie ins Repository. Dafür gibt es eine Vorlage (`config.sample.php`) und die echte Datei bleibt auf dem Server.
+- Mit einem eigenen Branch für den Umbau blieb das Original auf `main` unverändert, bis der Umbau fertig war.
+- Ein Hosting braucht mehr als Code: Datenbank, Cronjob, https und Zugang zum Konto. Schon eine Zwei-Faktor-Anmeldung auf einem alten Handy kann das Online-Stellen aufhalten.
+
 **Über KI-Werkzeuge**
 - Die KI hält sich nur an Regeln, die ich ausdrücklich aufschreibe. Deshalb stand in jeder Anweisung eine feste Liste meiner Fakten.
 - Ein Prototyp in einem KI-Tool ist schnell gebaut, macht aber abhängig. Den Schritt zur eigenen Infrastruktur sollte man früh einplanen.
 - Ein Claude-Artefakt verhält sich technisch anders als eine Website. Datenbank, Zugriffsschutz, Hintergrundaufgaben und das Lesen fremder Seiten übernimmt Claude. Auf dem Web muss ich all das selbst bauen (siehe «Vom Claude-Artefakt zur Website»).
+- Mit KI zu bauen heisst nicht, weniger zu denken. Ich musste genau beschreiben, was ich will, Ergebnisse prüfen und oft sagen, was falsch ist. Je klarer meine Vorgaben waren, desto besser wurde das Ergebnis.
 - Jede Annahme prüfen, besonders bei fremden Seiten und Schnittstellen.
 
 **Über Automatisierung**

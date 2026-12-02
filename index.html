@@ -1,4 +1,4 @@
-<!doctype html><html lang="de-CH"><head><meta charset=utf8><title>Job Scanner</title><meta name="claude:viewport-fit-sides" content="cover"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="de-CH"><head><meta charset=utf8><title>Job Scanner</title><meta name="description" content="Job Scanner: prüft Jobseiten im Raum Bern und bewertet, welche Stellen sich lohnen. Semesterprojekt Interaktive Medien V, FH Graubünden."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%232D3B32%27/%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%277%27 fill=%27none%27 stroke=%27%23C9BCF0%27 stroke-width=%273.5%27/%3E%3Cpath d=%27M19 19l7 7%27 stroke=%27%23C9BCF0%27 stroke-width=%273.5%27 stroke-linecap=%27round%27/%3E%3C/svg%3E"><meta name="claude:viewport-fit-sides" content="cover"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Montserrat:wght@900&display=swap">
@@ -99,6 +99,9 @@ h1 {
 .status { margin: 0; color: var(--muted); max-width: 60ch; }
 /* Kurze Erklärung für Besucher */
 .intro strong { font-weight: 600; }
+.site-foot { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
+.site-foot p { margin: 0; }
+.site-foot a { color: var(--text); text-underline-offset: 3px; }
 .intro { margin: 0; max-width: 60ch; color: var(--text); font-size: .95rem; line-height: 1.45; }
 .howto { max-width: 60ch; font-size: .875rem; color: var(--muted); }
 .howto summary { cursor: pointer; color: var(--text); font-weight: 600; min-height: 44px; display: flex; align-items: center; width: fit-content; }
@@ -435,7 +438,7 @@ footer p { margin: 0; max-width: 62ch; }
     </details>
     <p class="checked" id="checked"></p>
     <p class="demo-hint" id="demo-hint" hidden>Demo: Du kannst alles ausprobieren. Deine Änderungen gelten nur für dich und werden nicht gespeichert.</p>
-    <p class="status" id="status">Lade deine Firmen…</p>
+    <p class="status" id="status">Stellen werden geladen…</p>
   </header>
   <hr class="head-divider">
 
@@ -460,6 +463,10 @@ footer p { margin: 0; max-width: 62ch; }
       <p>Hier erscheinen die Stellen, sobald Firmen in der Datenbank erfasst sind.</p>
     </div>
   </main>
+
+  <footer class="site-foot">
+    <p>Semesterprojekt von Adelina im Modul Interaktive Medien V, FH Graubünden, HS26 · <a href="https://github.com/Adelina-jpg/job-scanner">Code und Dokumentation auf GitHub ↗</a></p>
+  </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -521,7 +528,9 @@ footer p { margin: 0; max-width: 62ch; }
     }
     jobschBtn.hidden = false;
     jobschBtn.disabled = jobschStarting || running || !mcpRef;
-    jobschBtn.textContent = jobschStarting ? "Startet…" : running ? "Jobjagd läuft…" : "Jobjagd starten";
+    jobschBtn.textContent = (jobschStarting || running) ? "Jobjagd läuft…" : "Jobjagd starten";
+    // Der Lauf dauert, weil der Scanner zwischen den Anfragen wartet. Das soll man sehen.
+    if (jobschStarting && !jobschMsg) jobschMsg = { text: "Die Jobseiten werden nacheinander geprüft. Das dauert etwa ein bis zwei Minuten. Du kannst die Liste in der Zwischenzeit weiter ansehen.", waiting: true };
     if (jobschMsg) {
       jobschInfo.textContent = jobschMsg.text;
       if (jobschMsg.error) jobschInfo.classList.add("is-error");
@@ -536,11 +545,12 @@ footer p { margin: 0; max-width: 62ch; }
     try {
       const res = await mcpRef.callTool("Claude Code Remote", "fire_trigger", { trigger_id: JOBSCH_TRIGGER });
       // Rückmeldung: was der Lauf gefunden hat (kommt von api/scan.php)
-      if (res && res.text) jobschMsg = { text: res.text };
+      jobschMsg = (res && res.text) ? { text: res.text } : null;
       if (dbRef) {
         try { await dbRef.collection("companies").doc("jobsch").update({ requestedAt: new Date().toISOString() }); } catch (e) {}
       }
     } catch (e) {
+      jobschMsg = null;
       const code = e && e.code;
       // Die Codes ausser tool_error stammen aus der Claude-Version. Die PHP-API liefert nur tool_error.
       const msgs = {
