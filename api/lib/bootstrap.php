@@ -9,6 +9,12 @@ declare(strict_types=1);
 
 date_default_timezone_set('Europe/Zurich');
 
+// Im Web keine PHP-Hinweise ausgeben: Sie würden die JSON-Antworten unlesbar machen. Fehler landen im Server-Log.
+if (PHP_SAPI !== 'cli') {
+    ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
+}
+
 function config(): array
 {
     static $config = null;

@@ -43,7 +43,7 @@ final class Http
         $body = curl_exec($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $error = curl_error($ch);
-        curl_close($ch);
+        unset($ch); // curl_close() ist seit PHP 8.5 veraltet und seit 8.0 wirkungslos
         $this->lastRequest = microtime(true);
 
         if ($body === false) {
