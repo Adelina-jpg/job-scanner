@@ -1,7 +1,7 @@
 <?php
 /*
  * POST api/scan.php
- * Button «Jetzt Jobportale prüfen». Startet einen Scanner-Lauf.
+ * Button «Jobjagd starten». Startet einen Scanner-Lauf.
  * Besucher dürfen das auch, aber höchstens alle 10 Minuten (scan_cooldown),
  * damit die Jobseiten nicht mit Anfragen überhäuft werden.
  */

@@ -45,7 +45,7 @@ KI habe ich als Werkzeug eingesetzt, wie im Workshop AI-Coding besprochen: Entw�
 
 - **Fünf Ansichten:** Lohnt sich, Neue Stellen, Offen, Beworben, Archiviert
 - **Bewertung jeder Stelle:** Passung in Prozent, Arbeitsweg ab Bern-Bümpliz, Pensum, Befristung
-- **Automatische Prüfung** von 26 Quellen, montags und donnerstags sowie per Button «Jetzt Jobportale prüfen»
+- **Automatische Prüfung** von 26 Quellen, montags und donnerstags sowie per Button «Jobjagd starten»
 - **Beworben und Archivieren** mit Rückgängig-Funktion
 - **Bewerbung schreiben:** Entwurf eines Motivationsschreibens, als PDF speicherbar (Demo-Modus)
 - **Besucherschutz:** Wer nicht angemeldet ist, kann alles ausprobieren. Ein Hinweis erklärt, dass Änderungen nur in der eigenen Sitzung bleiben und die Daten nicht verändern.
@@ -238,11 +238,11 @@ Das Design hat sich während der eigenen Nutzung in drei Schritten entwickelt. D
 - Alle Textfarben bestehen den WCAG-Kontrast AA (mindestens 4.5:1, schwächster Wert 4.95:1).
 - Sprache `de-CH` im HTML gesetzt, damit Screenreader deutsch vorlesen.
 - Tabs auf dem Handy auf 44 px Höhe vergrössert, Zahl unter der Beschriftung, damit alle fünf ohne Abschneiden Platz haben.
-- Rückmeldung nach «Jetzt Jobportale prüfen», zum Beispiel «24 Quellen geprüft, 3 neue Stellen».
+- Rückmeldung nach «Jobjagd starten», zum Beispiel «24 Quellen geprüft, 3 neue Stellen».
 - Hinweis für Besucher, dass ihre Änderungen nur für sie gelten.
 - Kurze Erklärung unter dem Titel, was das Tool macht. Dazu aufklappbar «So liest du die Liste». Wer die Seite zum ersten Mal sieht, versteht so «Lohnt sich», die Passung und den Arbeitsweg.
 - Die Passung heisst jetzt «Passt zu 80 %» statt «✓ 80 %». Vorher liess sie sich mit dem Pensum (zum Beispiel «100 %») verwechseln.
-- Klare Farbrollen: Pfirsich steht nur noch für «Neu». Der Button «Jetzt Jobportale prüfen» steht jetzt unter dem Titel und hat dessen Lavendel (Kontrast 8.3:1), damit die wichtigste Aktion nicht wie eine neue Stelle aussieht.
+- Klare Farbrollen: Pfirsich steht nur noch für «Neu». Der Button «Jobjagd starten» (vorher «Jetzt Jobportale prüfen») steht jetzt unter dem Titel, in kräftigem Violett mit weisser Schrift (Kontrast 5.2:1), damit die wichtigste Aktion nicht wie eine neue Stelle aussieht.
 - Texte für die Website angepasst: Rückmeldungen und leere Ansichten verweisen nicht mehr auf Claude oder Figma, sondern auf das, was auf der Website passiert.
 
 Weitere Entscheidungen zur Bedienung:
@@ -251,6 +251,21 @@ Weitere Entscheidungen zur Bedienung:
 - Leere Ansichten erklären den Grund und bieten einen nächsten Schritt an
 
 ![Bewerbungsentwurf im Demo-Modus](docs/img/bewerbung-demo.png)
+
+## Vom Claude-Artefakt zur Website
+
+Ein Claude-Artefakt verhält sich technisch anders als eine normale Website. Vieles, was Claude im Hintergrund erledigt hat, muss die Website selbst lösen oder fällt weg.
+
+| Bereich | In Claude | Auf der Website | Folge |
+|---|---|---|---|
+| Datenbank | eingebaut über `window.claude.use("db")`, Änderungen erscheinen sofort | eigene MySQL-Datenbank mit PHP-API | Die Seite fragt alle 60 Sekunden neue Daten ab statt in Echtzeit. |
+| Zugriff | nur ich sehe das Artefakt, angemeldet über mein Claude-Konto | öffentlich im Internet | Login für mich, Demo-Modus für Besucher, Sperre gegen zu häufige Prüfläufe |
+| Buttons | starten geplante Aufgaben in Claude Code | starten PHP-Skripte auf dem Server | Prüflauf und Bewerbung mussten neu programmiert werden. |
+| Jobseiten lesen | Claude liest jede Seite, auch solche, die ihre Liste erst per JavaScript aufbauen. jobs.ch und Indeed liefen im echten Browser auf meinem Computer. | PHP holt nur das fertige HTML oder JSON ab | 13 von 39 Quellen lassen sich nicht automatisch prüfen. Ändert eine Seite ihren Aufbau, braucht es ein neues Linkmuster. |
+| Bewertung | Claude vergleicht jede Stelle mit meinem CV und meinen Zeugnissen | feste Regeln im PHP-Code (Stellentitel, Pensum, Arbeitsweg) | Die Passung ist weniger fein. Eine Anbindung an eine KI-Schnittstelle wäre möglich, kostet aber pro Stelle Geld. |
+| Bewerbung schreiben | Claude schreibt einen persönlichen Entwurf in Figma | Demo-Vorlage als Briefseite, als PDF speicherbar | Kein persönlicher Text, dafür keine Kosten pro Klick |
+| Benachrichtigung | Claude schickt mir eine Nachricht, wenn etwas Neues da ist | keine | Neue Stellen sieht man nur auf der Seite. |
+| Betrieb | Claude stellt alles bereit, kein Server nötig | Hosting, Datenbank, Cronjob, Deployment und https muss ich selbst einrichten | Zugangsdaten stehen in `api/config.php`, die nicht auf GitHub landet. |
 
 ## Grenzen
 
@@ -281,6 +296,7 @@ Weitere Entscheidungen zur Bedienung:
 **Über KI-Werkzeuge**
 - Die KI hält sich nur an Regeln, die ich ausdrücklich aufschreibe. Deshalb stand in jeder Anweisung eine feste Liste meiner Fakten.
 - Ein Prototyp in einem KI-Tool ist schnell gebaut, macht aber abhängig. Den Schritt zur eigenen Infrastruktur sollte man früh einplanen.
+- Ein Claude-Artefakt verhält sich technisch anders als eine Website. Datenbank, Zugriffsschutz, Hintergrundaufgaben und das Lesen fremder Seiten übernimmt Claude. Auf dem Web muss ich all das selbst bauen (siehe «Vom Claude-Artefakt zur Website»).
 - Jede Annahme prüfen, besonders bei fremden Seiten und Schnittstellen.
 
 **Über Automatisierung**
@@ -292,8 +308,10 @@ Weitere Entscheidungen zur Bedienung:
 **Über mich als Nutzerin**
 - Ich will klare, strenge Filter und die Kontrolle behalten: Bewerbungen sende ich selbst.
 - Meine heutige Stelle ist technischer Support, also genau ein Bereich, den meine strengen Regeln später ausgeschlossen haben. Zu strenge Filter können gute Chancen verstecken.
+- Am meisten geholfen hat mir die Passung in Prozent. Statt nach Gefühl zu entscheiden, hatte ich eine Einschätzung von aussen, die jede Stelle nach denselben Regeln bewertet. Ganz objektiv ist sie nicht, denn die Regeln und Fakten stammen von mir.
 
 **Über Stellensuche**
+- Ich bin seit April 2026 auf Stellensuche und hatte bis Ende Oktober nur wenige Vorstellungsgespräche. Seit ich den Job Scanner nutze, waren es drei bei drei verschiedenen Firmen. Eine davon hat mir die Stelle gegeben. Ob das am Job Scanner liegt, kann ich nicht sagen.
 - Von ca. 7'500 gesehenen Inseraten haben 29 meine Kriterien erfüllt.
 - Viele Stellen verlangen ein abgeschlossenes Studium oder Branchenwissen. Die Ausbildung prüfe ich deshalb zuerst.
 

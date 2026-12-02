@@ -12,7 +12,7 @@
 
   // Die IDs der geplanten Claude-Aufgaben aus index.html und was sie jetzt auslösen
   const TRIGGERS = {
-    trig_017QSgCPAtYyhTxsTsgUidQs: () => post("scan.php"),          // «Jetzt Jobportale prüfen»
+    trig_017QSgCPAtYyhTxsTsgUidQs: () => post("scan.php"),          // «Jobjagd starten»
     trig_01CYrCJohs6pxwnG6wAFBthp: () => post("bewerbung.php?id=" + encodeURIComponent(lastBewerbungJob || "")) // «Bewerbung schreiben»
   };
   let lastBewerbungJob = null;
