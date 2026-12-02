@@ -4,6 +4,8 @@ Der Job Scanner beobachtet die Jobseiten ausgewählter Firmen und Jobbörsen, be
 
 Semesterprojekt im Modul Interaktive Medien V (Ateliersemester), FH Graubünden, HS26.
 
+**Live:** [jobscanner.alwaysdata.net](https://jobscanner.alwaysdata.net) (Demo-Modus, Änderungen bleiben in der eigenen Sitzung)
+
 ![Job Scanner im aktuellen Design](docs/img/design-3-pastell-desktop.png)
 
 ## Problem und Ziel
@@ -62,6 +64,7 @@ Von mir stammen:
 | 01.12.2026 | Umbau zur eigenständigen Anwendung: Datenbank, PHP-API, Scanner mit Parsern für drei Quellentypen, Import der echten Daten, automatische Tests |
 | 01.12.2026 | Erste UX-Prüfung: Kontraste, Sprache, Tabs auf dem Handy, Rückmeldung nach dem Prüflauf, Demo-Hinweis |
 | 02.12.2026 | Zweite UX-Prüfung: Erklärung für Erstbesucher, beschriftete Passung, getrennte Farbrollen, Button «Jobjagd starten», Wartehinweis während des Laufs |
+| 02.12.2026 | Online bei alwaysdata (gratis, PHP 8.5, MariaDB, https). Erster echter Lauf auf dem Server, danach zwei Korrekturen (siehe «Schwierigkeiten»). |
 
 ### Wirkung
 
@@ -80,7 +83,7 @@ Von mir stammen:
 
 - **Fünf Ansichten:** Lohnt sich, Neue Stellen, Offen, Beworben, Archiviert
 - **Bewertung jeder Stelle:** Passung in Prozent, Arbeitsweg ab Bern-Bümpliz, Pensum, Befristung
-- **Automatische Prüfung** von 26 Quellen, montags und donnerstags sowie per Button «Jobjagd starten»
+- **Automatische Prüfung** montags und donnerstags sowie per Button «Jobjagd starten». Eingerichtet sind 26 Quellen. Wie viele davon der Server tatsächlich lesen darf, steht unter «Grenzen».
 - **Beworben und Archivieren** mit Rückgängig-Funktion
 - **Bewerbung schreiben:** Entwurf eines Motivationsschreibens, als PDF speicherbar (Demo-Modus)
 - **Besucherschutz:** Wer nicht angemeldet ist, kann alles ausprobieren. Ein Hinweis erklärt, dass Änderungen nur in der eigenen Sitzung bleiben und die Daten nicht verändern.
@@ -300,7 +303,7 @@ Ein Claude-Artefakt verhält sich technisch anders als eine normale Website. Vie
 | Datenbank | eingebaut über `window.claude.use("db")`, Änderungen erscheinen sofort | eigene MySQL-Datenbank mit PHP-API | Die Seite fragt alle 60 Sekunden neue Daten ab statt in Echtzeit. |
 | Zugriff | nur ich sehe das Artefakt, angemeldet über mein Claude-Konto | öffentlich im Internet | Login für mich, Demo-Modus für Besucher, Sperre gegen zu häufige Prüfläufe |
 | Buttons | starten geplante Aufgaben in Claude Code | starten PHP-Skripte auf dem Server | Prüflauf und Bewerbung mussten neu programmiert werden. |
-| Jobseiten lesen | Claude liest jede Seite, auch solche, die ihre Liste erst per JavaScript aufbauen. jobs.ch und Indeed liefen im echten Browser auf meinem Computer. | PHP holt nur das fertige HTML oder JSON ab | 13 von 39 Quellen lassen sich nicht automatisch prüfen. Ändert eine Seite ihren Aufbau, braucht es ein neues Linkmuster. |
+| Jobseiten lesen | Claude liest jede Seite, auch solche, die ihre Liste erst per JavaScript aufbauen. jobs.ch und Indeed liefen im echten Browser auf meinem Computer. | PHP holt nur das fertige HTML oder JSON ab, und zwar von einem Server aus | 13 von 39 Quellen haben keine lesbare Liste. Viele weitere sperren Anfragen vom Server (siehe «Grenzen»). Ändert eine Seite ihren Aufbau, braucht es ein neues Linkmuster. |
 | Bewertung | Claude vergleicht jede Stelle mit meinem CV und meinen Zeugnissen | feste Regeln im PHP-Code (Stellentitel, Pensum, Arbeitsweg) | Die Passung ist weniger fein. Eine Anbindung an eine KI-Schnittstelle wäre möglich, kostet aber pro Stelle Geld. |
 | Bewerbung schreiben | Claude schreibt einen persönlichen Entwurf in Figma | Demo-Vorlage als Briefseite, als PDF speicherbar | Kein persönlicher Text, dafür keine Kosten pro Klick |
 | Benachrichtigung | Claude schickt mir eine Nachricht, wenn etwas Neues da ist | keine | Neue Stellen sieht man nur auf der Seite. |
@@ -321,6 +324,7 @@ Die Website ist dadurch günstiger, schneller und vorhersehbar. Dafür kann sie 
 
 ## Grenzen
 
+- **Viele Seiten sperren den Server.** Beim ersten echten Lauf am 02.12.2026 konnte der Server nur 5 der 26 eingerichteten Quellen lesen: Bedag, jobs.ch, kampajobs, M&S Software und Wistar. jobagent.ch (18 Arbeitgeber) und berner-stellen.ch antworten mit HTTP 403 (Zugriff verweigert), Swisscom mit HTTP 429 (zu viele Anfragen). Liip hat seine Seite umgebaut. Eine Sperre umgehe ich bewusst nicht, zum Beispiel mit einem gefälschten Browser-Kennzeichen: Die Betreiber haben entschieden, dass sie keine automatischen Abrufe wollen. Der Scanner meldet jede gesperrte Quelle mit Namen. Ihre bisherigen Stellen bleiben sichtbar.
 - **13 von 39 Quellen werden nicht automatisch geprüft.** Die Mobiliar, die Post und univativ laden ihre Stellen erst per JavaScript. Das kann ein PHP-Skript auf einem normalen Webhosting nicht ausführen. Indeed, die Portale von Bund und Kanton, die Studijobs, SBB und einige weitere Quellen haben keine feste Liste. In der Claude-Version hat Claude diese Seiten im Browser geprüft. Ihre bisherigen Stellen sind weiterhin sichtbar.
 - **Die Bewertung liest nur den Titel.** Die Claude-Version hat die Inserate gelesen und mit meinem CV verglichen. Der PHP-Scanner bewertet nach Stichworten im Titel, Ort und Pensum. Die übernommenen Bewertungen aus der Claude-Version bleiben erhalten.
 - **Bewerbung schreiben** erzeugt im Demo-Modus einen Entwurf aus einer Vorlage statt eines individuellen Schreibens.
@@ -347,6 +351,13 @@ In der Claude-Version landeten Bewerbungsentwürfe direkt in Figma. Die Website 
 - **IDs mussten genau passen:** Damit übernommene Stellen nicht doppelt erscheinen, muss jede ID exakt der Claude-Version entsprechen, inklusive Gross- und Kleinschreibung.
 - **Zu viele Stellen:** Ohne Filter hätte der Scanner auch Elektriker und Monteure gespeichert. Der Relevanzfilter beschränkt ihn wie das Original auf IT, Digital und Kommunikation.
 
+### Beim ersten echten Lauf (02.12.2026)
+
+- **Lokal getestet ist nicht live getestet:** Die Tests liefen mit nachgebauten Seiten. Erst auf dem Server zeigte sich, dass die meisten Jobseiten Anfragen von dort sperren.
+- **Jobbörsen schlossen zu viel:** Der Scanner setzte 46 ältere Stellen von jobs.ch und kampajobs auf «geschlossen», nur weil sie nicht mehr auf den ersten Suchseiten standen. Eine Jobbörse zeigt aber nur die neusten Treffer. Neu schliesst eine Stelle bei Jobbörsen erst, wenn sie 30 Tage lang nicht mehr aufgetaucht ist. Ein Skript hat die 46 Stellen wieder geöffnet, zwei neue Tests sichern die Regel.
+- **PHP 8.5 auf dem Server:** Eine veraltete Funktion (`curl_close`) erzeugte einen Hinweis, der im Web die JSON-Antworten zerstört hätte. Die Funktion ist entfernt. Im Web gibt PHP keine Hinweise mehr aus.
+- **Daten sicher übertragen:** Die übernommenen Stellen enthalten persönliche Daten und gehören nicht ins öffentliche Repository. Sie liegen auf dem Server ausserhalb des Webordners, `.htaccess` sperrt zusätzlich `db/`, `scanner/`, `tests/` und `bin/`.
+
 ## Learnings
 
 In diesem Projekt habe ich viel gelernt: über Webentwicklung, über die Arbeit mit KI und über meine eigene Stellensuche.
@@ -370,7 +381,7 @@ In diesem Projekt habe ich viel gelernt: über Webentwicklung, über die Arbeit 
 - Ein Lauf kann scheitern, ohne dass ich es merke. Deshalb meldet jeder Lauf, welche Quellen er nicht durchsucht hat.
 - Viele Jobseiten sperren automatisches Abrufen oder laden ihre Stellen per JavaScript. Für jede Quelle braucht es einen eigenen Weg.
 - Ein Datenmodell, das Konfiguration enthält (Linkmuster pro Quelle), ist flexibler als Code pro Webseite.
-- Automatische Tests haben Fehler gefunden, bevor sie echte Daten verändert hätten.
+- Automatische Tests haben Fehler gefunden, bevor sie echte Daten verändert hätten. Trotzdem zeigt erst der echte Betrieb, ob fremde Seiten mitspielen.
 
 **Über mich als Nutzerin**
 - Ich will klare, strenge Filter und die Kontrolle behalten: Bewerbungen sende ich selbst.
