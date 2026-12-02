@@ -304,6 +304,19 @@ Ein Claude-Artefakt verhält sich technisch anders als eine normale Website. Vie
 | Benachrichtigung | Claude schickt mir eine Nachricht, wenn etwas Neues da ist | keine | Neue Stellen sieht man nur auf der Seite. |
 | Betrieb | Claude stellt alles bereit, kein Server nötig | Hosting, Datenbank, Cronjob, Deployment und https muss ich selbst einrichten | Zugangsdaten stehen in `api/config.php`, die nicht auf GitHub landet. |
 
+### Agent oder Automatisierung?
+
+Beide Versionen laufen von selbst, montags und donnerstags um 07:51. Trotzdem sind sie grundverschieden:
+
+| | Claude-Version | Website (PHP) |
+|---|---|---|
+| Wer startet den Lauf? | geplante Aufgabe in Claude | Cronjob auf dem Server |
+| Wer entscheidet, wie eine Seite gelesen wird? | Claude, jedes Mal neu. Bei gesperrten Portalen wechselte er auf den Browser. | fester Code mit einem Linkmuster pro Quelle |
+| Wie wird bewertet? | Claude liest das Inserat und vergleicht es mit meinem CV | Stichworte im Titel nach festen Regeln |
+| Art | **Agent:** bekommt ein Ziel und wählt die Schritte selbst | **Automatisierung:** führt immer dieselben Schritte aus |
+
+Die Website ist dadurch günstiger, schneller und vorhersehbar. Dafür kann sie nicht auf Unerwartetes reagieren. Ein Agent auf der Website wäre möglich, bräuchte aber eine KI-Schnittstelle mit Kosten pro Lauf.
+
 ## Grenzen
 
 - **13 von 39 Quellen werden nicht automatisch geprüft.** Die Mobiliar, die Post und univativ laden ihre Stellen erst per JavaScript. Das kann ein PHP-Skript auf einem normalen Webhosting nicht ausführen. Indeed, die Portale von Bund und Kanton, die Studijobs, SBB und einige weitere Quellen haben keine feste Liste. In der Claude-Version hat Claude diese Seiten im Browser geprüft. Ihre bisherigen Stellen sind weiterhin sichtbar.
@@ -347,6 +360,7 @@ In diesem Projekt habe ich viel gelernt: über Webentwicklung, über die Arbeit 
 - Die KI hält sich nur an Regeln, die ich ausdrücklich aufschreibe. Deshalb stand in jeder Anweisung eine feste Liste meiner Fakten.
 - Ein Prototyp in einem KI-Tool ist schnell gebaut, macht aber abhängig. Den Schritt zur eigenen Infrastruktur sollte man früh einplanen.
 - Ein Claude-Artefakt verhält sich technisch anders als eine Website. Datenbank, Zugriffsschutz, Hintergrundaufgaben und das Lesen fremder Seiten übernimmt Claude. Auf dem Web muss ich all das selbst bauen (siehe «Vom Claude-Artefakt zur Website»).
+- Automatisch heisst nicht intelligent. Ein Cronjob startet den Scanner zuverlässig, entscheidet aber nichts. Ein Agent plant seine Schritte selbst. Meine Claude-Version war ein Agent, die Website ist eine Automatisierung.
 - Mit KI zu bauen heisst nicht, weniger zu denken. Ich musste genau beschreiben, was ich will, Ergebnisse prüfen und oft sagen, was falsch ist. Je klarer meine Vorgaben waren, desto besser wurde das Ergebnis.
 - Jede Annahme prüfen, besonders bei fremden Seiten und Schnittstellen.
 
