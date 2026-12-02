@@ -95,6 +95,18 @@ if (getenv('TEST_DB')) {
     check('Workday: alle 45 Stellen über 3 Abfragen', $wd === 45 && $calls === 3);
     $pdo->exec("DELETE FROM jobs WHERE company_id = 'test-wd'; DELETE FROM companies WHERE id = 'test-wd'");
 
+    // Jobbörse: fehlende Stelle bleibt offen, solange sie in den letzten 30 Tagen gesehen wurde
+    $pdo->exec("UPDATE companies SET is_portal = 1 WHERE id = 'test-co'");
+    $page = str_replace('/job/content-manager-in-web-60-80/3257557999', '/job/anderes/3257000000', $page);
+    $scanner->run('test', 'test-co');
+    check('Jobbörse: kürzlich gesehene Stelle bleibt offen', $row('test-co--3257557999')['status'] === 'open');
+    $page = str_replace('/job/web-tester-in/32577aa777', '/job/weg/3257000001', $page);
+    $pdo->exec("UPDATE jobs SET last_seen = '" . date('Y-m-d', strtotime('-40 days')) . "' WHERE id = 'test-co--32577aa777'");
+    $scanner->run('test', 'test-co');
+    check('Jobbörse: 40 Tage nicht gesehen, also geschlossen', $row('test-co--32577aa777')['status'] === 'closed');
+    $pdo->exec("UPDATE companies SET is_portal = 0 WHERE id = 'test-co'");
+    $pdo->exec("UPDATE jobs SET status = 'open' WHERE id = 'test-co--3257557999'");
+
     $page = '<html><body>Wartungsarbeiten</body></html>';
     $r = $scanner->run('test', 'test-co');
     check('Scanner: leere Seite schliesst nicht alle Stellen', $r['failed'] === ['test-co'] && $row('test-co--3257557999')['status'] === 'open');

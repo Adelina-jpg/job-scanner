@@ -58,3 +58,6 @@ https://www.kampajobs.ch/jobs?page=2' WHERE id = 'kampajobs';
 UPDATE companies SET source_type = 'links', link_pattern = '~^/jobs/(\\d+-[a-z0-9-]+)$~', jobs_url = 'https://jobs.liip.ch/jobs' WHERE id = 'liip';
 UPDATE companies SET source_type = 'links', link_pattern = '~/companies/[^/]+/(\\d+)-~', jobs_url = 'https://join.com/companies/wistar' WHERE id = 'wistar';
 UPDATE companies SET source_type = 'links', link_pattern = '~/companies/[^/]+/(\\d+)-~', jobs_url = 'https://join.com/companies/m-s' WHERE id = 'ms-software';
+
+-- Jobbörsen zeigen nur die neusten Treffer. Fehlt eine Stelle dort, ist sie nicht unbedingt besetzt.
+UPDATE companies SET is_portal = 1 WHERE id IN ('bernerstellen', 'indeed', 'jobsch', 'kampajobs', 'oeffentlich', 'studijobs', 'univativ');

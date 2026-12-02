@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS companies (
   link_pattern  VARCHAR(255) NULL,                   -- nur bei source_type = links: Regex für Stellen-Links
   location      VARCHAR(255) NULL,
   scope         TEXT         NULL,
-  baseline_done TINYINT(1)   NOT NULL DEFAULT 0,     -- erster Lauf erledigt? Erst danach gibt es «neue» Stellen
+  baseline_done TINYINT(1)   NOT NULL DEFAULT 0,
+  is_portal     TINYINT(1)   NOT NULL DEFAULT 0,     -- Jobbörse: zeigt nur die neusten Treffer, fehlende Stellen schliessen erst nach 30 Tagen     -- erster Lauf erledigt? Erst danach gibt es «neue» Stellen
   last_checked  DATETIME     NULL,
   last_result   TEXT         NULL,
   requested_at  DATETIME     NULL,                   -- Button «Jetzt Jobportale prüfen» gedrückt

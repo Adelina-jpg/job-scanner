@@ -112,12 +112,18 @@ final class Scanner
             $new++;
         }
 
-        // Stellen, die nicht mehr auf der Seite stehen, sind geschlossen
+        // Stellen, die nicht mehr auf der Seite stehen, sind geschlossen.
+        // Ausnahme Jobbörsen: Sie zeigen nur die neusten Treffer. Dort schliesst eine Stelle erst,
+        // wenn sie 30 Tage lang nicht mehr aufgetaucht ist.
         $closed = 0;
-        $open = $this->db->prepare('SELECT id FROM jobs WHERE company_id = ? AND status = "open"');
+        $open = $this->db->prepare('SELECT id, last_seen FROM jobs WHERE company_id = ? AND status = "open"');
         $open->execute([$c['id']]);
         $close = $this->db->prepare('UPDATE jobs SET status = "closed", is_new = 0 WHERE id = ?');
-        foreach ($open->fetchAll(PDO::FETCH_COLUMN) as $openId) {
+        $portalLimit = date('Y-m-d', strtotime('-30 days'));
+        foreach ($open->fetchAll(PDO::FETCH_KEY_PAIR) as $openId => $lastSeen) {
+            if (!empty($c['is_portal']) && $lastSeen !== null && $lastSeen >= $portalLimit) {
+                continue;
+            }
             if (!in_array($openId, $seenIds, true)) {
                 $close->execute([$openId]);
                 $closed++;
