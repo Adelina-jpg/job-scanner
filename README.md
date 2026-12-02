@@ -242,7 +242,7 @@ Das Design hat sich während der eigenen Nutzung in drei Schritten entwickelt. D
 - Hinweis für Besucher, dass ihre Änderungen nur für sie gelten.
 - Kurze Erklärung unter dem Titel, was das Tool macht. Dazu aufklappbar «So liest du die Liste». Wer die Seite zum ersten Mal sieht, versteht so «Lohnt sich», die Passung und den Arbeitsweg.
 - Die Passung heisst jetzt «Passt zu 80 %» statt «✓ 80 %». Vorher liess sie sich mit dem Pensum (zum Beispiel «100 %») verwechseln.
-- Klare Farbrollen: Pfirsich steht nur noch für «Neu». Der Button «Jetzt Jobportale prüfen» ist jetzt hell (Kontrast 9.3:1), damit die wichtigste Aktion nicht wie eine neue Stelle aussieht.
+- Klare Farbrollen: Pfirsich steht nur noch für «Neu». Der Button «Jetzt Jobportale prüfen» steht jetzt unter dem Titel und hat dessen Lavendel (Kontrast 8.3:1), damit die wichtigste Aktion nicht wie eine neue Stelle aussieht.
 - Texte für die Website angepasst: Rückmeldungen und leere Ansichten verweisen nicht mehr auf Claude oder Figma, sondern auf das, was auf der Website passiert.
 
 Weitere Entscheidungen zur Bedienung:

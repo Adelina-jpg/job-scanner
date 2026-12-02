@@ -82,9 +82,9 @@ body {
 
 /* Header */
 header { display: grid; gap: .6rem; }
-.head-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
+.head-row { display: flex; flex-direction: column; align-items: flex-start; gap: .9rem; } /* Button unter dem Titel */
 .jobsch-btn { box-shadow: 0 4px 12px rgba(8, 14, 10, .4); }
-.head-row .jobsch-bar { flex: 1 1 18rem; }
+.head-row .jobsch-bar { flex: none; margin-bottom: .4rem; }
 h1 {
   font-family: "Montserrat", "Segoe UI", system-ui, sans-serif;
   font-weight: 900;
@@ -172,9 +172,9 @@ h1 {
 .jobsch-btn {
   appearance: none; cursor: pointer; font: 600 1rem var(--font-body);
   min-height: 44px; padding: 0 1rem; border-radius: 10px;
-  color: var(--title); background: var(--ring); border: 1px solid var(--ring); /* Hauptaktion: eigene Farbe, nicht Pfirsich (= «Neu») */
+  color: #2A2150; background: var(--h1); border: 1px solid var(--h1); /* Hauptaktion in der Titelfarbe, nicht Pfirsich (= «Neu») */
 }
-.jobsch-btn:hover:not(:disabled) { border-color: var(--sage); box-shadow: 0 0 0 2px var(--sage); }
+.jobsch-btn:hover:not(:disabled) { background: #D8CFF6; box-shadow: 0 0 0 2px var(--h1); }
 .jobsch-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .jobsch-btn:disabled { opacity: .55; cursor: default; }
 .jobsch-info[hidden] { display: none; }
