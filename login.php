@@ -38,7 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Anmelden · Job Scanner</title>
   <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #2D3B32; font: 16px/1.5 system-ui, sans-serif; color: #24302A; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; min-height: 100vh; display: grid; place-items: center; background: #2D3B32; font: 16px/1.5 system-ui, sans-serif; color: #24302A; }
     form { background: #D3DFD6; padding: 1.5rem; border-radius: 12px; display: grid; gap: .75rem; width: min(22rem, 90vw); }
     input, button { font: inherit; min-height: 44px; border-radius: 8px; padding: 0 .75rem; border: 1px solid #C9D6CC; }
     button { background: #CFE3D3; font-weight: 600; cursor: pointer; }

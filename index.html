@@ -410,6 +410,18 @@ footer p { margin: 0; max-width: 62ch; }
   .tab { white-space: normal; line-height: 1.1; }
   .tab-long { display: none; }
 }
+/* Responsive: Jobtitel nach Silben trennen statt mitten im Wort */
+.job-title { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+@media (max-width: 520px) {
+  .job-title { font-size: 1.1rem; }
+  .job-head { gap: .25rem .75rem; }
+}
+/* Sehr schmale Handys: «Beworben» unter den Titel, damit der Titel die volle Breite hat */
+@media (max-width: 380px) {
+  .job-head { flex-wrap: wrap; }
+  .job-head-left { flex-basis: 100%; }
+  .job-head .applied-box { margin-left: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .chevron { transition: none; }
 }

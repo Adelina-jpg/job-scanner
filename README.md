@@ -289,6 +289,7 @@ Das Design hat sich während der eigenen Nutzung in drei Schritten entwickelt. D
 
 Weitere Entscheidungen zur Bedienung:
 - Grosse Klickflächen (mindestens 44 px) für das Handy
+- Responsive geprüft auf 320, 375, 768, 1024 und 1440 px (14.12.2026): kein horizontales Scrollen. Lange Jobtitel trennen nach Silben statt mitten im Wort. Auf sehr schmalen Handys (bis 380 px) steht «Beworben» unter dem Titel, damit der Titel die volle Breite hat. Die Login-Seite war auf 320 px breiter als der Bildschirm und passt jetzt.
 - «Archivieren» statt «Entfernen», mit Rückgängig, weil nichts verloren gehen soll
 - Leere Ansichten erklären den Grund und bieten einen nächsten Schritt an
 
