@@ -20,6 +20,11 @@ require_once __DIR__ . '/Matcher.php';
 
 final class Scanner
 {
+    // Leere Jobseite: Stellen erst schliessen, wenn sie so viele Tage nicht mehr gefunden wurden
+    private const EMPTY_PAGE_DAYS = 14;
+    // Jobbörsen zeigen nur die neusten Treffer, deshalb länger warten
+    private const PORTAL_DAYS = 30;
+
     /** @var callable(string $url, ?string $jsonBody): string */
     private $fetch;
 
@@ -119,7 +124,7 @@ final class Scanner
         $open = $this->db->prepare('SELECT id, last_seen FROM jobs WHERE company_id = ? AND status = "open"');
         $open->execute([$c['id']]);
         $close = $this->db->prepare('UPDATE jobs SET status = "closed", is_new = 0 WHERE id = ?');
-        $portalLimit = date('Y-m-d', strtotime('-30 days'));
+        $portalLimit = date('Y-m-d', strtotime('-' . self::PORTAL_DAYS . ' days'));
         foreach ($open->fetchAll(PDO::FETCH_KEY_PAIR) as $openId => $lastSeen) {
             if (!empty($c['is_portal']) && $lastSeen !== null && $lastSeen >= $portalLimit) {
                 continue;
@@ -193,7 +198,14 @@ final class Scanner
 
     private function checkNotEmpty(array $c, array $jobs): array
     {
-        // Leere Liste bei einer Seite, die sonst Stellen hat, ist eher ein Lesefehler als «alles geschlossen»
+        // Leere Liste bei einer Seite, die sonst Stellen hat, ist eher ein Lesefehler als «alles geschlossen».
+        // Bleibt sie leer, schliessen die Stellen nach einer Frist, sonst stünden abgelaufene Inserate zuoberst.
+        // Gesperrte Quellen kommen nie hierher: Dort scheitert schon der Abruf, ihre Stellen bleiben offen.
+        if (!$jobs) {
+            $days = empty($c['is_portal']) ? self::EMPTY_PAGE_DAYS : self::PORTAL_DAYS;
+            $this->db->prepare('UPDATE jobs SET status = "closed", is_new = 0 WHERE company_id = ? AND status = "open" AND last_seen < ?')
+                ->execute([$c['id'], date('Y-m-d', strtotime("-$days days"))]);
+        }
         if (!$jobs && (int) $this->countOpen($c['id']) > 0) {
             throw new RuntimeException('keine Stellen erkannt, Seite eventuell umgebaut');
         }

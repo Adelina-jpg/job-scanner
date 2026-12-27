@@ -34,6 +34,10 @@ foreach (require __DIR__ . '/fixtures/links.php' as $name => [$url, $pattern, $p
     check("Linkmuster $name: richtige Stellen-IDs", $found === $ids);
 }
 
+$card = '<a href="/companies/wistar/16980684-software-tester"><div><h3>Studentenjob als Software-Tester (m/w/d) 40-60 %</h3><div>Bern, Schweiz (hybrid)</div><div>Angestellte/r</div></div></a>';
+$cardJobs = Parsers::linkList($card, 'https://join.com/companies/wistar', '~/companies/[^/]+/(\d+)-~');
+check('Verlinkte Karte: nur die Überschrift wird Titel', $cardJobs[0]['title'] === 'Studentenjob als Software-Tester (m/w/d) 40-60 %' && $cardJobs[0]['workload'] === '40–60%');
+
 /* ---------- Matcher ---------- */
 $a = Matcher::rate('Content Manager:in Web 60–80%', '3013 Bern', '60–80%');
 check('Matcher: Content-Stelle in Bern lohnt sich', $a['apply'] && $a['match'] >= 60);
@@ -110,6 +114,12 @@ if (getenv('TEST_DB')) {
     $page = '<html><body>Wartungsarbeiten</body></html>';
     $r = $scanner->run('test', 'test-co');
     check('Scanner: leere Seite schliesst nicht alle Stellen', $r['failed'] === ['test-co'] && $row('test-co--3257557999')['status'] === 'open');
+    $pdo->exec("UPDATE jobs SET last_seen = '" . date('Y-m-d', strtotime('-15 days')) . "' WHERE id = 'test-co--3257557999'");
+    $blocked = new Scanner($pdo, function () { throw new RuntimeException('HTTP 403'); });
+    $blocked->run('test', 'test-co');
+    check('Scanner: gesperrte Quelle schliesst auch nach 15 Tagen nichts', $row('test-co--3257557999')['status'] === 'open');
+    $scanner->run('test', 'test-co');
+    check('Scanner: leere Seite, 15 Tage nicht gefunden, also geschlossen', $row('test-co--3257557999')['status'] === 'closed');
     $pdo->exec("DELETE FROM jobs WHERE company_id = 'test-co'; DELETE FROM companies WHERE id = 'test-co'; DELETE FROM scan_runs WHERE trigger_by='test'");
 }
 

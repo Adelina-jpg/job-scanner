@@ -31,7 +31,7 @@ final class Parsers
                 continue;
             }
             $id = $m[1] ?? md5($href);   // Schreibweise behalten, damit IDs zur Claude-Version passen
-            $title = self::clean($a->textContent);
+            $title = self::linkTitle($a);
             if (isset($jobs[$id]) && $jobs[$id]['title'] !== '') {
                 continue;                                 // gleiche Stelle mehrfach verlinkt
             }
@@ -114,6 +114,22 @@ final class Parsers
         }
         $dir = rtrim(dirname($b['path'] ?? '/'), '/');
         return $origin . $dir . '/' . $href;
+    }
+
+    /**
+     * Titel der Stelle. Manchmal ist die ganze Karte ein Link (z. B. join.com): Dann stehen Ort und
+     * Anstellungsart mit im Linktext. Enthält der Link eine Überschrift, zählt nur sie.
+     */
+    private static function linkTitle(DOMElement $a): string
+    {
+        $headings = (new DOMXPath($a->ownerDocument))->query('.//h1|.//h2|.//h3|.//h4|.//h5|.//h6', $a);
+        foreach ($headings as $h) {
+            $title = self::clean($h->textContent);
+            if (mb_strlen($title) >= 3) {
+                return $title;
+            }
+        }
+        return self::clean($a->textContent);
     }
 
     /** Nächstes Elternelement, das mehr als nur den Titel enthält (die «Karte» der Stelle) */

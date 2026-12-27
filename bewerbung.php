@@ -18,6 +18,7 @@ if (!$job) {
 $h = fn (?string $s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 // Titel ohne Pensum, wie auf der Karte
 $title = trim(preg_replace('/\s*[(\-–,]?\s*\d{1,3}\s*%?\s*(?:[–-]|bis)?\s*\d{0,3}\s*%\s*\)?/u', ' ', $job['title']));
+$title = trim(preg_replace(['/\s+,/u', '/\s{2,}/u'], [',', ' '], $title));   // kein loses Komma nach dem Entfernen
 $today = date('d.m.Y');
 ?>
 <!doctype html>
@@ -42,12 +43,12 @@ $today = date('d.m.Y');
 </head>
 <body>
   <div class="wrap">
-    <p class="demo">Demo-Modus: Dieser Entwurf entsteht aus einer Vorlage. In der privaten Claude-Version schreibt eine KI ein individuelles Schreiben samt angepasstem CV in Figma.</p>
+    <p class="demo">Demo: Dieser Brief entsteht aus einer Vorlage. Du kannst ihn als PDF speichern. Es wird nichts verschickt.</p>
     <article class="letter">
       <p class="meta">Bern, <?= $h($today) ?></p>
-      <p><strong>Bewerbung als <?= $h($title) ?></strong></p>
+      <p><strong>Bewerbung: <?= $h($title) ?></strong></p>
       <p>Sehr geehrte Damen und Herren</p>
-      <p>Ihre Ausschreibung als <?= $h($title) ?> bei <?= $h($job['company']) ?> hat mich sofort angesprochen. Ich studiere berufsbegleitend Multimedia Production an der FH Graubünden und bringe Erfahrung aus Webpublishing, Qualitätssicherung und Kommunikation mit.</p>
+      <p>Ihre Ausschreibung «<?= $h($title) ?>» bei <?= $h($job['company']) ?> hat mich sofort angesprochen. Ich studiere berufsbegleitend Multimedia Production an der FH Graubünden und bringe Erfahrung aus Webpublishing, Qualitätssicherung und Kommunikation mit.</p>
       <p>Bei der Post habe ich Webinhalte gepflegt und Fehler gefunden, bevor sie live gingen. Später habe ich die Kommunikation eines Vereins geleitet und dabei Inhalte für Web und Social Media geplant und umgesetzt. Mir liegen genaues Arbeiten und klare Abläufe.</p>
       <p>Gerne zeige ich Ihnen in einem Gespräch, was ich in Ihr Team einbringen kann.</p>
       <p>Freundliche Grüsse<br>Adelina</p>

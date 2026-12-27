@@ -34,26 +34,30 @@ Ziel: prüfen, ob Menschen, die das Tool nicht kennen, es ohne Erklärung verste
 2. Was hat dir gefallen?
 3. Wie verständlich war die Seite, von 1 (gar nicht) bis 5 (sehr)?
 
-## Protokoll
+## Ergebnisse (Dezember 2026)
 
-Pro Person kopieren und ausfüllen.
+Die Namen der Testpersonen stehen aus Datenschutzgründen nicht hier. Die Zeit wurde nicht gemessen.
 
-**Person:** … (Alter, Bezug zu IT, Gerät) · **Datum:** …
+### Person 1: Lehrerin
 
-| Nr. | Gelöst (ja / teilweise / nein) | Zeit | Beobachtung, Zitat |
-|---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
+| Nr. | Gelöst | Beobachtung |
+|---|---|---|
+| 1 | ja | keine Notiz |
+| 2 | ja | keine Notiz |
+| 3 | teilweise | keine Notiz |
+| 4 | teilweise | War beim Suchen unsicher. Zuerst war nicht klar, was hinter dem Button alles passiert. |
+| 5 | ja | Kennt Figma nicht. Deshalb war ihr nicht klar, dass die Bewerbung in Figma geschrieben wird. |
 
-**Antworten auf die Nachfragen:** …
+**Verständlichkeit:** 3 von 5
+
+### Person 2: Software-Entwickler
+
+| Nr. | Gelöst | Beobachtung |
+|---|---|---|
+| 1 bis 5 | ja | Hat es sofort verstanden. |
+
+**Verständlichkeit:** 4 von 5
 
 ## Auswertung
 
-| Beobachtung | Wie oft | Anpassung | Umgesetzt |
-|---|---|---|---|
-| | | | |
-
-Die Ergebnisse und Anpassungen kommen danach ins README unter «Usertest».
+Welche Anpassungen daraus folgten, steht im [README unter «Usertest»](../README.md#usertest).

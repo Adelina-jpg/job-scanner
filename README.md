@@ -47,7 +47,7 @@ Von mir stammen:
 | Bewerbung schreiben für Besucher? | KI-Schnittstelle, Vorlage | Vorlage im Demo-Modus: Bei einer KI-Schnittstelle würde jeder Klick eines Besuchers Kosten auf meinem Konto auslösen. |
 | Was dürfen Besucher ändern? | nichts, alles, nur für sich | Nur für sich: Sie können alles ausprobieren, meine Daten bleiben unverändert. |
 | Wie werden 39 verschiedene Seiten gelesen? | eigener Code pro Seite, Linkmuster in der Datenbank | Linkmuster: Eine neue Quelle braucht nur einen Eintrag in der Datenbank, keinen neuen Code. |
-| Stellen schliessen, wenn eine Seite leer ist? | ja, nein | Nein: Eine leere Seite ist eher ein Lesefehler. Sonst würden alle Stellen fälschlich verschwinden. |
+| Stellen schliessen, wenn eine Seite leer ist? | sofort, nie, nach einer Frist | Nach 14 Tagen: Eine leere Seite kann ein Lesefehler sein, deshalb nicht sofort. Ohne Frist stand aber eine abgelaufene Stelle wochenlang zuoberst. |
 
 ### Projektverlauf
 
@@ -65,6 +65,8 @@ Von mir stammen:
 | 01.12.2026 | Erste UX-Prüfung: Kontraste, Sprache, Tabs auf dem Handy, Rückmeldung nach dem Prüflauf, Demo-Hinweis |
 | 02.12.2026 | Zweite UX-Prüfung: Erklärung für Erstbesucher, beschriftete Passung, getrennte Farbrollen, Button «Jobjagd starten», Wartehinweis während des Laufs |
 | 02.12.2026 | Online bei alwaysdata (gratis, PHP 8.5, MariaDB, https). Erster echter Lauf auf dem Server, danach zwei Korrekturen (siehe «Schwierigkeiten»). |
+| 14.12.2026 | Responsive geprüft und korrigiert |
+| 27.12.2026 | Usertest mit zwei Personen ausgewertet, sechs Anpassungen umgesetzt (siehe «Usertest») |
 
 ### Wirkung
 
@@ -155,7 +157,7 @@ erDiagram
 3. Nur Stellen aus IT, Digital und Kommunikation behalten (`Matcher::isRelevant`)
 4. Neue Stellen bewerten (`Matcher::rate`) und speichern
 5. Stellen, die nicht mehr auf der Seite stehen, auf «geschlossen» setzen
-6. Wenn eine Seite plötzlich gar keine Stellen mehr liefert, nichts schliessen: Das ist eher ein Lesefehler als «alle Stellen weg»
+6. Wenn eine Seite plötzlich gar keine Stellen mehr liefert, nicht sofort schliessen: Das ist eher ein Lesefehler als «alle Stellen weg». Erst nach 14 Tagen ohne Fund schliessen die Stellen (Jobbörsen: 30 Tage). Gesperrte Quellen sind ausgenommen.
 
 ### Bewertungsregeln
 
@@ -243,12 +245,13 @@ php tests/run.php                # Parser und Bewertung
 TEST_DB=1 php tests/run.php      # zusätzlich Scanner mit Testdatenbank
 ```
 
-31 Tests prüfen unter anderem:
+36 Tests prüfen unter anderem:
 - Linkmuster aller Quellen gegen nachgebaute Ausschnitte der echten Seiten
 - Pensum, Arbeitsweg, Senior-Erkennung und «Lohnt sich»
 - Scanner: erster Lauf ohne «neu», neue und verschwundene Stellen, «beworben» bleibt unangetastet
 - Workday: Blättern über mehrere Abfragen
-- Schutz vor einer leeren Seite, die sonst alle Stellen schliessen würde
+- Schutz vor einer leeren Seite, die sonst alle Stellen schliessen würde. Nach 14 Tagen schliessen sie, bei gesperrten Quellen nicht.
+- Verlinkte Karten: Nur die Überschrift wird zum Titel
 
 ## Datenschutz und Sicherheit
 
@@ -294,6 +297,32 @@ Weitere Entscheidungen zur Bedienung:
 - Leere Ansichten erklären den Grund und bieten einen nächsten Schritt an
 
 ![Bewerbungsentwurf im Demo-Modus](docs/img/bewerbung-demo.png)
+
+## Usertest
+
+Im Dezember 2026 haben zwei Personen fünf Aufgaben im Demo-Modus gelöst. Danach beantworteten sie drei Nachfragen. Aufgaben und Ergebnisse stehen in [docs/usertest.md](docs/usertest.md).
+
+| Aufgabe | Person 1 (Lehrerin) | Person 2 (Software-Entwickler) |
+|---|---|---|
+| 1. Verstehen, was die Seite macht | ja | ja |
+| 2. Die passendste Stelle finden | ja | ja |
+| 3. Als beworben markieren und rückgängig machen | teilweise | ja |
+| 4. Nach neuen Stellen suchen | teilweise | ja |
+| 5. Bewerbungsentwurf als PDF speichern | ja | ja |
+| Verständlichkeit, 1 (gar nicht) bis 5 (sehr) | 3 | 4 |
+
+**Was der Test gezeigt hat:** Person 2 hat alles sofort verstanden. Person 1 war beim Suchen nach neuen Stellen unsicher, weil nicht klar war, was hinter «Jobjagd starten» alles passiert. Den Hinweis auf Figma beim Bewerbungsentwurf verstand sie nicht, weil sie Figma nicht kennt.
+
+| Beobachtung | Quelle | Anpassung |
+|---|---|---|
+| Unklar, was hinter «Jobjagd starten» passiert | Usertest, Person 1 | Beim Button steht jetzt, was der Klick auslöst und wie lange es dauert. Auch «Bewerbung schreiben» ist unter «So liest du die Liste» erklärt. |
+| Hinweis auf Figma nicht verständlich | Usertest, Person 1 | Neuer Hinweis ohne Figma: Der Brief entsteht aus einer Vorlage, lässt sich als PDF speichern und wird nicht verschickt. |
+| Jobtitel klebt mit Ort und Anstellungsart zusammen | eigene Prüfung | Ist eine ganze Karte verlinkt, liest der Scanner nur die Überschrift. |
+| «Rückgängig» verschwindet nach 5 Sekunden | eigene Prüfung | 12 Sekunden sichtbar, mit Pause bei Maus oder Fokus |
+| Entwurf beginnt mit «Bewerbung als Studentenjob als …» | eigene Prüfung | Neu: «Bewerbung: …» |
+| Eine abgelaufene Stelle steht zuoberst | eigene Prüfung | Stellen schliessen, wenn sie 14 Tage lang nicht mehr gefunden wurden. |
+
+**Grenzen des Tests:** Zwei Personen zeigen Hürden, beweisen aber nichts. Die Zeit pro Aufgabe habe ich nicht gemessen und nicht zu jeder Aufgabe Notizen gemacht. Die Anpassungen kamen nach dem Test und wurden nicht nochmals getestet.
 
 ## Vom Claude-Artefakt zur Website
 
@@ -369,6 +398,8 @@ In diesem Projekt habe ich viel gelernt: über Webentwicklung, über die Arbeit 
 - Zugangsdaten gehören nie ins Repository. Dafür gibt es eine Vorlage (`config.sample.php`) und die echte Datei bleibt auf dem Server.
 - Mit einem eigenen Branch für den Umbau blieb das Original auf `main` unverändert, bis der Umbau fertig war.
 - Ein Hosting braucht mehr als Code: Datenbank, Cronjob, https und Zugang zum Konto. Schon eine Zwei-Faktor-Anmeldung auf einem alten Handy kann das Online-Stellen aufhalten.
+
+- Was für mich selbstverständlich ist, ist es für andere nicht. Ich kenne Figma und weiss, was mein Button auslöst. Im Usertest war genau das unklar.
 
 **Über KI-Werkzeuge**
 - Die KI hält sich nur an Regeln, die ich ausdrücklich aufschreibe. Deshalb stand in jeder Anweisung eine feste Liste meiner Fakten.
