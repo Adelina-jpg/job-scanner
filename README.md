@@ -458,4 +458,4 @@ In diesem Projekt habe ich viel gelernt: über Webentwicklung, über die Arbeit 
 
 ---
 
-Adelina Mezenen · FH Graubünden · Multimedia Production · HS26
+Adelina · FH Graubünden · Multimedia Production · HS26
