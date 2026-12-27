@@ -324,6 +324,26 @@ Im Dezember 2026 haben zwei Personen fünf Aufgaben im Demo-Modus gelöst. Danac
 
 **Grenzen des Tests:** Zwei Personen zeigen Hürden, beweisen aber nichts. Die Zeit pro Aufgabe habe ich nicht gemessen und nicht zu jeder Aufgabe Notizen gemacht. Die Anpassungen kamen nach dem Test und wurden nicht nochmals getestet.
 
+## Feedback und Reflexion
+
+### Coaching
+
+Das Coaching fand vor Ort statt. Die Idee kam gut an. Dazu gab es drei Hinweise:
+
+| Hinweis aus dem Coaching | Im Projekt |
+|---|---|
+| Datenbanken einbauen | Eigene MySQL-Datenbank mit Quellen, Stellen und Scanner-Läufen (siehe «Datenmodell») |
+| Automatismen einbauen | Der Scanner läuft montags und donnerstags von selbst, bewertet neue Stellen und schliesst verschwundene. |
+| Gut überlegen, welche Jobs ich will und welche in Frage kommen | Feste Regeln für Pensum, Arbeitsweg und Stellentyp (siehe «Bewertungsregeln») |
+
+**Meine Reflexion:** Der dritte Hinweis hat mich am längsten beschäftigt. Ich habe mir viele Gedanken gemacht: Wie weit darf der Weg sein? Wie gut ist die Zugverbindung? Welches Pensum, welcher Ort? Marketing oder IT? Am Ende wollte ich zu vieles gleichzeitig. Deshalb kamen ziemlich viele Stellen gar nicht erst in Frage.
+
+### Mitstudierende
+
+Das Feedback der Mitstudierenden war mündlich und sehr positiv. Sie fanden vor allem gut, dass der Job Scanner viel Zeit spart, weil man die Stellen nicht mehr selbst zusammensuchen muss.
+
+**Meine Reflexion:** Ganz ohne eigenes Suchen geht es trotzdem nicht. Manche Webseiten blockieren automatische Abfragen. Diese Seiten muss ich weiterhin selbst durchschauen (siehe «Grenzen»).
+
 ## Vom Claude-Artefakt zur Website
 
 Ein Claude-Artefakt verhält sich technisch anders als eine normale Website. Vieles, was Claude im Hintergrund erledigt hat, muss die Website selbst lösen oder fällt weg.
