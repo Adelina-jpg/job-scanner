@@ -102,7 +102,7 @@ h1 {
 .site-foot { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
 .site-foot p { margin: 0; }
 .site-foot a { color: var(--text); text-underline-offset: 3px; }
-.intro { margin: 0; max-width: 60ch; color: var(--text); font-size: .95rem; line-height: 1.45; }
+.intro { margin: -.45rem 0 .2rem; max-width: 60ch; color: var(--text); font-size: 1.05rem; line-height: 1.45; }
 .howto { max-width: 60ch; font-size: .875rem; color: var(--muted); }
 .howto summary { cursor: pointer; color: var(--text); font-weight: 600; min-height: 44px; display: flex; align-items: center; width: fit-content; }
 .howto summary { list-style: none; gap: .45rem; }
@@ -118,8 +118,6 @@ h1 {
 .checked { margin: 0; font-family: var(--font-data); font-size: .78rem; font-weight: 400; color: var(--muted); }
 .checked { display: grid; gap: .15rem; line-height: 1.3; }
 .checked b { font-weight: 400; color: var(--text); }
-.demo-hint { margin: .25rem 0 0; padding: .35rem .7rem; border-radius: 8px; font-size: .78rem; line-height: 1.35; color: var(--muted); border: 1px dashed var(--muted); justify-self: start; max-width: 46ch; }
-.demo-hint[hidden] { display: none; }
 
 /* Summary strip */
 .summary {
@@ -183,7 +181,6 @@ h1 {
 .jobsch-btn:disabled { opacity: .55; cursor: default; }
 .jobsch-info[hidden] { display: none; }
 .jobsch-info { font-size: .875rem; color: var(--muted); max-width: 52ch; }
-.jobsch-help { font-size: .875rem; line-height: 1.4; color: var(--muted); max-width: 44ch; }
 .jobsch-info.is-busy { color: var(--text); }
 .jobsch-info.is-error { color: var(--text); font-weight: 600; }
 
@@ -430,6 +427,39 @@ footer p { margin: 0; max-width: 62ch; }
   .job-head-left { flex-basis: 100%; }
   .job-head .applied-box { margin-left: 0; }
 }
+/* «Zuletzt geprüft» steht unter dem Button, auf dem Handy rechts daneben */
+.jobsch-bar .checked { flex: 0 0 100%; }
+/* Handy: Titel mittig über die ganze Breite, Erklärung klein auf einer Zeile */
+@media (max-width: 720px) {
+  h1 { align-self: center; font-size: clamp(2.5rem, 13vw, 4rem); }
+  .head-row .jobsch-bar { width: 100%; }
+  .jobsch-bar .checked { flex: 0 1 auto; order: 1; }
+  .checked b { display: block; }
+  .jobsch-info { order: 2; flex: 0 0 100%; }
+  /* Während der Suche steht rechts die Dauer statt der letzten Prüfung */
+  .jobsch-btn:disabled ~ .checked { display: none; }
+  .jobsch-btn:disabled ~ .jobsch-info { order: 1; flex: 1 1 0; }
+  .intro { align-self: center; white-space: nowrap; font-size: min(.875rem, 3.45vw); }   /* immer eine Zeile, auch auf 320 px */
+  .job-actions { column-gap: .4rem; }   /* beide Buttons auf einer Zeile */
+  .howto { max-width: none; }
+}
+/* Breite Bildschirme: ganze Breite nutzen. Erklärungen zweispaltig, Stellen als Kartenraster */
+@media (min-width: 900px) {
+  .wrap { max-width: 100rem; padding-inline: clamp(2rem, 4vw, 4rem); }
+  .howto { max-width: none; }
+  .howto ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 3rem; }
+  h1 { font-size: clamp(3.35rem, 5.5vw, 5.5rem); }
+  .jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Karten einer Zeile sind gleich hoch, die Buttons stehen unten auf einer Linie */
+  .job { display: flex; flex-direction: column; align-items: flex-start; }
+  .job-head, .job-actions { align-self: stretch; }
+  .job-actions { margin-top: auto; padding-top: .35rem; }
+  .job-title { hyphens: manual; -webkit-hyphens: manual; }   /* genug Platz, keine Trennung nötig */
+  .more-jobs > summary { margin-top: 1.25rem; }
+}
+@media (min-width: 1400px) {
+  .jobs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (prefers-reduced-motion: reduce) {
   .chevron { transition: none; }
 }
@@ -440,26 +470,24 @@ footer p { margin: 0; max-width: 62ch; }
   <header>
     <div class="head-row">
       <h1>Job Scanner</h1>
+      <p class="intro" id="intro">Findet neue Stellen im Raum Bern, die zu mir passen.</p>
       <div class="jobsch-bar" id="jobsch-bar" hidden>
-        <button type="button" class="jobsch-btn" id="jobsch-btn" aria-describedby="jobsch-help">Jobjagd starten</button>
-        <span class="jobsch-help" id="jobsch-help">Sucht jetzt auf den Jobseiten nach neuen Stellen und bewertet sie. Dauert ein bis zwei Minuten.</span>
+        <button type="button" class="jobsch-btn" id="jobsch-btn" aria-describedby="intro">Jobjagd starten</button>
         <span class="jobsch-info" id="jobsch-info" aria-live="polite"></span>
+        <p class="checked" id="checked"></p>
       </div>
     </div>
-    <p class="intro"><strong>Info:</strong> Mein Job Scanner prüft montags und donnerstags Jobseiten im Raum Bern und bewertet jede neue Stelle. So sehe ich auf einen Blick, wo sich eine Bewerbung lohnt.</p>
     <details class="howto">
       <summary>So liest du die Liste</summary>
       <ul>
-        <li><strong>Passt zu 80 %:</strong> wie gut die Stelle zu meinem Profil passt. Es zählen Stellentyp, Einstiegsniveau, Pensum und Arbeitsweg.</li>
-        <li><strong>Lohnt sich:</strong> ab 60 % Passung, ein Pensum zwischen 50 und 80 % ist möglich und es ist keine Senior-Stelle.</li>
-        <li><strong>ca. 20 Min. ab Bümpliz:</strong> Reisezeit mit ÖV.</li>
-        <li><strong>Neu</strong> mit orangem Rand: in den letzten 7 Tagen gefunden.</li>
-        <li><strong>Bewerbung schreiben:</strong> erstellt einen Briefentwurf aus einer Vorlage, den du als PDF speichern kannst. Es wird nichts verschickt.</li>
-        <li><strong>Beworben</strong> und <strong>Archivieren</strong> verschieben eine Stelle in den passenden Tab. Du kannst es jederzeit rückgängig machen.</li>
+        <li><strong>Jobjagd starten:</strong> sucht sofort. Sonst läuft die Suche montags und donnerstags von selbst.</li>
+        <li><strong>Passt zu 80 %:</strong> so gut passen Stellentyp, Niveau, Pensum und Arbeitsweg zu mir.</li>
+        <li><strong>Lohnt sich:</strong> ab 60&nbsp;% Passung, Pensum 50 bis 80&nbsp;%, keine Senior-Stelle.</li>
+        <li><strong>Neu:</strong> in den letzten 7 Tagen gefunden.</li>
+        <li><strong>Bewerbung schreiben:</strong> erstellt einen Briefentwurf als PDF. Verschickt wird nichts.</li>
+        <li id="demo-hint" hidden><strong>Demo:</strong> Probier alles aus. Deine Änderungen siehst nur du.</li>
       </ul>
     </details>
-    <p class="checked" id="checked"></p>
-    <p class="demo-hint" id="demo-hint" hidden>Demo: Du kannst alles ausprobieren. Deine Änderungen gelten nur für dich und werden nicht gespeichert.</p>
     <p class="status" id="status">Stellen werden geladen…</p>
   </header>
   <hr class="head-divider">
@@ -552,7 +580,7 @@ footer p { margin: 0; max-width: 62ch; }
     jobschBtn.disabled = jobschStarting || running || !mcpRef;
     jobschBtn.textContent = (jobschStarting || running) ? "Jobjagd läuft…" : "Jobjagd starten";
     // Der Lauf dauert, weil der Scanner zwischen den Anfragen wartet. Das soll man sehen.
-    if (jobschStarting && !jobschMsg) jobschMsg = { text: "Die Jobseiten werden nacheinander geprüft. Das dauert etwa ein bis zwei Minuten. Du kannst die Liste in der Zwischenzeit weiter ansehen.", waiting: true };
+    if (jobschStarting && !jobschMsg) jobschMsg = { text: "Dauert 1 bis 2 Minuten.", waiting: true };
     if (jobschMsg) {
       jobschInfo.textContent = jobschMsg.text;
       if (jobschMsg.error) jobschInfo.classList.add("is-error");
@@ -613,6 +641,9 @@ footer p { margin: 0; max-width: 62ch; }
     }
   }
   const isDismissed = j => j.dismissed === true;
+  // Zweispaltiges Kartenraster (gleiche Grenzen wie im CSS)
+  const twoCols = window.matchMedia("(min-width: 900px) and (max-width: 1399.98px)");
+  twoCols.addEventListener("change", () => render());
   // Meldung mit «Rückgängig»: 12 Sekunden sichtbar. Solange Maus oder Fokus darauf sind, bleibt sie stehen.
   const TOAST_MS = 12000;
   let toastTimer = null;
@@ -792,8 +823,7 @@ footer p { margin: 0; max-width: 62ch; }
     checkedEl.textContent = "";
     const lastTxt = last ? fmtDate(last, { weekday: "short", day: "numeric", month: "short" }) + ", " + new Date(last).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" }) : "noch nicht";
     const l1 = el("span"); l1.append("Zuletzt geprüft ", el("b", null, lastTxt));
-    const l2 = el("span"); l2.append("Nächste Prüfung ", el("b", null, nextCheck()));
-    checkedEl.append(l1, l2);
+    checkedEl.append(l1);
 
     // Companies: ones with new roles first, then most open roles
     const byCo = new Map(companies.map(c => [c.id, []]));
@@ -902,7 +932,7 @@ footer p { margin: 0; max-width: 62ch; }
         const sec = el("section", "company flat");
         const body = el("div", "company-body");
         body.append(el("p", "flat-hint", "Sortiert nach Passung, beste zuerst."));
-        const TOP = 3;
+        const TOP = twoCols.matches ? 4 : 3;   // ganze Zeilen: 2 × 2 oder 1 × 3 Karten
         const ul = el("ul", "jobs");
         for (const j of flat.slice(0, TOP)) ul.append(jobRow(j, j.company || coName.get(j.companyId)));
         body.append(ul);
@@ -926,7 +956,7 @@ footer p { margin: 0; max-width: 62ch; }
       const nx = nextCheck().replace(/\.$/, "") + ".";
       const msgs = {
         apply: ["Gerade nichts, das sich lohnt", "Hier erscheinen Stellen, die zu deinem Profil passen und mit 50–80 % möglich sind. Nächste Prüfung: " + nx],
-        new: ["Gerade nichts Neues", "Du bekommst eine Benachrichtigung, sobald eine passende neue Stelle auftaucht. Nächste Prüfung: " + nx],
+        new: ["Gerade nichts Neues", "Hier erscheinen Stellen aus den letzten 7 Tagen. Nächste Prüfung: " + nx],
         applied: ["Noch nichts als beworben markiert", "Hake «Beworben» bei einer Stelle an, sobald du deine Bewerbung geschickt hast. Dann erscheint sie hier."],
         archived: ["Noch nichts archiviert", "Hier landen Stellen, die du archiviert hast, und Stellen, die nicht mehr ausgeschrieben sind."],
         open: ["Gerade keine offenen Stellen", "Nächste Prüfung: " + nx]

@@ -66,7 +66,7 @@ Von mir stammen:
 | 02.12.2026 | Zweite UX-Prüfung: Erklärung für Erstbesucher, beschriftete Passung, getrennte Farbrollen, Button «Jobjagd starten», Wartehinweis während des Laufs |
 | 02.12.2026 | Online bei alwaysdata (gratis, PHP 8.5, MariaDB, https). Erster echter Lauf auf dem Server, danach zwei Korrekturen (siehe «Schwierigkeiten»). |
 | 14.12.2026 | Responsive geprüft und korrigiert |
-| 27.12.2026 | Usertest mit zwei Personen ausgewertet, sechs Anpassungen umgesetzt (siehe «Usertest») |
+| 27.12.2026 | Usertest mit zwei Personen ausgewertet, sechs Anpassungen umgesetzt (siehe «Usertest»). Layout für breite Bildschirme. |
 
 ### Wirkung
 
@@ -293,6 +293,9 @@ Das Design hat sich während der eigenen Nutzung in drei Schritten entwickelt. D
 Weitere Entscheidungen zur Bedienung:
 - Grosse Klickflächen (mindestens 44 px) für das Handy
 - Responsive geprüft auf 320, 375, 768, 1024 und 1440 px (14.12.2026): kein horizontales Scrollen. Lange Jobtitel trennen nach Silben statt mitten im Wort. Auf sehr schmalen Handys (bis 380 px) steht «Beworben» unter dem Titel, damit der Titel die volle Breite hat. Die Login-Seite war auf 320 px breiter als der Bildschirm und passt jetzt. Zwischen 521 und 720 px war der Tab «Archiviert» abgeschnitten, dort stehen jetzt kürzere Tab-Namen (27.12.2026).
+- Breite Bildschirme: Zuerst stand alles in einer schmalen Spalte in der Mitte, links und rechts blieb viel Platz leer. Ab 900 px nutzt die Seite die ganze Breite. Die Stellen stehen in zwei Spalten, ab 1400 px in drei. So sind mehr Stellen auf einen Blick sichtbar.
+- Weniger Text im Kopfbereich: Nach dem Usertest hatte ich zuerst mehr erklärt. Das wirkte überfordernd und vieles stand doppelt da. Jetzt sagt ein einziger Satz, was das Tool macht. Dauer, Demo-Hinweis und Regeln erscheinen erst, wenn man sie braucht: beim Klick auf den Button oder unter «So liest du die Liste».
+- Handy: Der Titel steht mittig, darunter links der Button und rechts daneben die letzte Prüfung. Der erklärende Satz steht klein auf einer Zeile direkt unter dem Titel. Vorher war er fast so auffällig wie der Titel.
 - «Archivieren» statt «Entfernen», mit Rückgängig, weil nichts verloren gehen soll
 - Leere Ansichten erklären den Grund und bieten einen nächsten Schritt an
 
@@ -315,7 +318,7 @@ Im Dezember 2026 haben zwei Personen fünf Aufgaben im Demo-Modus gelöst. Danac
 
 | Beobachtung | Quelle | Anpassung |
 |---|---|---|
-| Unklar, was hinter «Jobjagd starten» passiert | Usertest, Person 1 | Beim Button steht jetzt, was der Klick auslöst und wie lange es dauert. Auch «Bewerbung schreiben» ist unter «So liest du die Liste» erklärt. |
+| Unklar, was hinter «Jobjagd starten» passiert | Usertest, Person 1 | Ein kurzer Satz direkt unter dem Titel sagt jetzt, was das Tool macht. Nach dem Klick erscheint daneben die Dauer. Was die Buttons auslösen, steht unter «So liest du die Liste». |
 | Hinweis auf Figma nicht verständlich | Usertest, Person 1 | Neuer Hinweis ohne Figma: Der Brief entsteht aus einer Vorlage, lässt sich als PDF speichern und wird nicht verschickt. |
 | Jobtitel klebt mit Ort und Anstellungsart zusammen | eigene Prüfung | Ist eine ganze Karte verlinkt, liest der Scanner nur die Überschrift. |
 | «Rückgängig» verschwindet nach 5 Sekunden | eigene Prüfung | 12 Sekunden sichtbar, mit Pause bei Maus oder Fokus |
