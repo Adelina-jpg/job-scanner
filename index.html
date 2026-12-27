@@ -414,7 +414,8 @@ footer p { margin: 0; max-width: 62ch; }
 /* Zwischen Handy und Tablet: kurze Tab-Namen, damit alle fünf ohne Scrollen Platz haben */
 @media (max-width: 720px) {
   .tabs { gap: 5px; }
-  .tab { padding-inline: .3rem; }
+  .tab { padding: .3rem .2rem; min-height: 44px; white-space: normal; line-height: 1.1; }
+  .tab .count { display: block; margin: .1rem 0 0; }
   .tab-long { display: none; }
 }
 /* Responsive: Jobtitel nach Silben trennen statt mitten im Wort */
