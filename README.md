@@ -6,7 +6,7 @@ Semesterprojekt im Modul Interaktive Medien V (Ateliersemester), FH Graubünden,
 
 **Live:** [jobscanner.alwaysdata.net](https://jobscanner.alwaysdata.net) (Demo-Modus, Änderungen bleiben in der eigenen Sitzung)
 
-![Job Scanner im aktuellen Design](docs/img/design-3-pastell-desktop.png)
+![Job Scanner im aktuellen Design](docs/img/design-4-breit-desktop.png)
 
 ## Problem und Ziel
 
@@ -22,7 +22,7 @@ Semesterprojekt im Modul Interaktive Medien V (Ateliersemester), FH Graubünden,
 
 Der Job Scanner begann am 30.10.2026 als Prototyp in Claude (KI-Assistent von Anthropic). Er lief dort als Claude-Artefakt: Datenbank, automatische Prüfläufe und Bewerbungsentwürfe stellte Claude bereit. Ich habe ihn vier Wochen lang für meine eigene Stellensuche eingesetzt. Meine heutige Stelle im IT-Support hat der Scanner am ersten Tag erfasst und mit 85 % Passung markiert. Am 27.11.2026 habe ich die automatische Suche pausiert.
 
-Für dieses Modul habe ich den Prototyp zu einer eigenständigen Webanwendung weiterentwickelt. Sie läuft ohne Claude auf einem eigenen Server mit PHP und MySQL. Die Oberfläche habe ich bewusst unverändert übernommen, weil sie sich im Alltag bewährt hat. Neu gebaut sind Backend, Datenbank, Scanner und die Anbindung des Frontends.
+Für dieses Modul habe ich den Prototyp zu einer eigenständigen Webanwendung weiterentwickelt. Sie läuft ohne Claude auf einem eigenen Server mit PHP und MySQL. Die Oberfläche habe ich zuerst bewusst unverändert übernommen, weil sie sich im Alltag bewährt hat. Danach habe ich sie nach eigenen Prüfungen und einem Usertest überarbeitet (siehe «Designprozess»). Neu gebaut sind Backend, Datenbank, Scanner und die Anbindung des Frontends.
 
 ### Meine Rolle und die Rolle der KI
 
@@ -32,7 +32,7 @@ Von mir stammen:
 - **Idee und Konzept:** das Problem, die Fragestellung und der Umfang
 - **Bewertungsregeln:** Pensum, Arbeitsweg, passende und ausgeschlossene Stellentypen, die Schwelle für «Lohnt sich». Diese Regeln habe ich während der Nutzung mehrmals angepasst.
 - **Auswahl der 39 Quellen:** welche Firmen und Jobportale beobachtet werden
-- **Gestaltung:** drei Designs und die Gründe für jeden Wechsel, Farbrollen, Platzierung und Text des Hauptbuttons
+- **Gestaltung:** vier Designs und die Gründe für jeden Wechsel, Farbrollen, Platzierung und Text des Hauptbuttons
 - **Entscheidungen zum Umbau:** siehe Tabelle unten
 - **Datenschutz:** was öffentlich sichtbar sein darf und was nicht
 - **Prüfung im Alltag:** vier Wochen echte Nutzung, aus der die meisten Verbesserungen kamen
@@ -114,7 +114,7 @@ flowchart LR
   SCAN --> DB
 ```
 
-**Warum ein Adapter?** Die Oberfläche wurde für Claude geschrieben und spricht mit `window.claude` (Datenbank und Prüfläufe). Statt diesen Code umzuschreiben, stellt `js/claude-shim.js` genau diese Schnittstelle nach und leitet alle Aufrufe an die eigene PHP-API weiter. In `index.html` kamen dadurch nur zwei Zeilen dazu. So bleibt das erprobte Frontend unverändert. Backend und Frontend sind sauber getrennt.
+**Warum ein Adapter?** Die Oberfläche wurde für Claude geschrieben und spricht mit `window.claude` (Datenbank und Prüfläufe). Statt diesen Code umzuschreiben, stellt `js/claude-shim.js` genau diese Schnittstelle nach und leitet alle Aufrufe an die eigene PHP-API weiter. Für den Umbau kamen in `index.html` dadurch nur zwei Zeilen dazu. Die späteren Änderungen dort betreffen Gestaltung und Bedienung. Backend und Frontend sind sauber getrennt.
 
 ### Datenmodell
 
@@ -265,15 +265,16 @@ TEST_DB=1 php tests/run.php      # zusätzlich Scanner mit Testdatenbank
 
 ## Designprozess
 
-Das Design hat sich während der eigenen Nutzung in drei Schritten entwickelt. Die Oberfläche war anfangs englisch und wurde mit dem dritten Design ganz auf Deutsch umgestellt.
+Das Design hat sich während der eigenen Nutzung und nach dem Usertest in vier Schritten entwickelt. Die Oberfläche war anfangs englisch und wurde mit dem dritten Design ganz auf Deutsch umgestellt.
 
-| 1. «Universe» | 2. Grün und minimal | 3. Pastell auf Salbei (aktuell) |
-|---|---|---|
-| ![Design 1](docs/img/design-1-universe.png) | ![Design 2](docs/img/design-2-gruen-minimalismus.png) | ![Design 3](docs/img/design-3-pastell-mobile.png) |
+| 1. «Universe» | 2. Grün und minimal | 3. Pastell auf Salbei | 4. Weniger Text, ganze Breite (aktuell) |
+|---|---|---|---|
+| ![Design 1](docs/img/design-1-universe.png) | ![Design 2](docs/img/design-2-gruen-minimalismus.png) | ![Design 3](docs/img/design-3-pastell-mobile.png) | ![Design 4](docs/img/design-4-breit-mobile.png) |
 
 - **Universe:** dunkler Weltraum mit Sternen. Firmen in Gold, Stellentitel in Hellblau, neue Stellen in Pink, Bewerbungs-Button in Gelb. Die vielen Farben und der Sternenhintergrund haben mich bei der Arbeit abgelenkt.
 - **Grün und minimal:** gleicher Aufbau, dunkler Grund, Grün als einzige Akzentfarbe. Ich wollte es ruhiger und minimalistischer haben und die Bedienung überarbeiten, damit die Anwendung professioneller wirkt.
 - **Pastell auf Salbei:** Zuerst heller Salbei mit weissen Karten, dann dunkler Salbeigrund mit hellen Pastellkarten. Jeder Tab hat eine eigene Pastellfarbe, die als Rand der Karten wiederkommt. Lavendel nur für den Bewerbungs-Button, Pfirsich für neue Stellen. Aus «Job Watch» wurde «Job Scanner».
+- **Weniger Text, ganze Breite:** gleiche Farben, neuer Aufbau. Nach dem Usertest habe ich den Kopfbereich auf einen Satz gekürzt. Auf breiten Bildschirmen stehen die Stellen in zwei oder drei Spalten.
 
 **Der farbige Rand links an den Karten** ist bewusst gesetzt. Er zeigt die Farbe des aktiven Tabs, bei neuen Stellen ist er breiter und orange. Man sieht also an jeder Karte, in welcher Ansicht man ist und was neu ist. Design-Prüfwerkzeuge wie [Impeccable](https://impeccable.style/) melden solche Seitenränder als typisches Muster von KI-Designs. Hier trägt der Rand aber eine Bedeutung und bleibt deshalb.
 
