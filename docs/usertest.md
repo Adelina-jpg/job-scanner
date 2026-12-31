@@ -14,10 +14,6 @@ Ziel: prüfen, ob Menschen, die das Tool nicht kennen, es ohne Erklärung verste
 
 **Hinweis:** «Jobjagd starten» lässt sich im Demo-Modus nur alle 10 Minuten auslösen. Zwischen zwei Testpersonen also 10 Minuten Pause lassen oder die zweite Person die Aufgabe 4 überspringen lassen.
 
-## Einstieg (vorlesen)
-
-«Danke, dass du mitmachst. Getestet wird die Website, nicht du. Es gibt kein Richtig oder Falsch. Bitte sag laut, was du denkst, auch wenn etwas unklar ist. Ich helfe dir absichtlich nicht.»
-
 ## Aufgaben
 
 | Nr. | Aufgabe (vorlesen) | Gelöst, wenn … |
@@ -36,7 +32,7 @@ Ziel: prüfen, ob Menschen, die das Tool nicht kennen, es ohne Erklärung verste
 
 ## Ergebnisse (Dezember 2026)
 
-Die Namen der Testpersonen stehen aus Datenschutzgründen nicht hier. Die Zeit wurde nicht gemessen.
+Die Zeit wurde nicht gemessen. Die ausgefüllten Protokolle gibt es auch als gestaltetes [PDF (5 Seiten)](usertest.pdf).
 
 ### Person 1: Lehrerin
 

@@ -304,7 +304,7 @@ Weitere Entscheidungen zur Bedienung:
 
 ## Usertest
 
-Im Dezember 2026 haben zwei Personen fünf Aufgaben im Demo-Modus gelöst. Danach beantworteten sie drei Nachfragen. Aufgaben und Ergebnisse stehen in [docs/usertest.md](docs/usertest.md).
+Im Dezember 2026 haben zwei Personen fünf Aufgaben im Demo-Modus gelöst. Danach beantworteten sie drei Nachfragen. Die ausgefüllten Protokolle stehen im [PDF zum Usertest](docs/usertest.pdf) (5 Seiten, gestaltet in Figma), Aufgaben und Ergebnisse zusätzlich in [docs/usertest.md](docs/usertest.md).
 
 | Aufgabe | Person 1 (Lehrerin) | Person 2 (Software-Entwickler) |
 |---|---|---|
